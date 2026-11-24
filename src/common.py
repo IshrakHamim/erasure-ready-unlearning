@@ -38,6 +38,12 @@ SPLIT_SEED = 42  # fixed: identical split for every method and training seed
 # ----------------------------------------------------------------------------- device / timing
 def get_device() -> torch.device:
     os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
+    forced = os.environ.get("ERASE_DEVICE")  # e.g. ERASE_DEVICE=cpu for the deterministic exactness proof
+    if forced:
+        if forced == "cpu":
+            torch.use_deterministic_algorithms(True)
+            torch.set_num_threads(int(os.environ.get("ERASE_THREADS", "4")))
+        return torch.device(forced)
     if torch.backends.mps.is_available():
         return torch.device("mps")
     if torch.cuda.is_available():

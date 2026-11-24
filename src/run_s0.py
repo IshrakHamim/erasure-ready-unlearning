@@ -1,0 +1,98 @@
+"""S0: monolithic ResNet-20 (same trunk, cosine head, recipe and seeding as the specialists) + naive retrain.
+Original model on all 10 classes, then for each class c a model retrained from scratch without c
+(= the gold-standard exact unlearning and the TTC baseline: time-to-compliance = full retrain).
+Usage: .venv/bin/python -m src.run_s0 --seed 0 [--classes all]
+"""
+import argparse
+
+import torch
+
+from src import common as C
+from src.system import Pool, Recipe, Specialist, _fit, derive_seed
+from src.run_s3 import mia_scores
+
+
+class Mono:
+    """Wrapper so run_s3.evaluate/mia_scores work: a 1-shard 'system' whose gate always routes to shard 0."""
+
+    def __init__(self, model, classes):
+        self.specialists = [model]; self._classes = classes
+
+        class _G(torch.nn.Module):
+            def forward(self, x):
+                return torch.zeros(len(x), 1, device=x.device)
+        self.gate = _G()
+
+    def plan(self):
+        return [self._classes]
+
+    def predict(self, data, mode="gate", batch=1000):
+        m = self.specialists[0]; m.eval()
+        P = []
+        with torch.no_grad():
+            for xb, _ in data.batches(batch, False, False):
+                p = torch.zeros(len(xb), 10, device=C.DEVICE)
+                p[:, torch.tensor(m.head.order, device=C.DEVICE)] = torch.softmax(m(xb), 1)
+                P.append(p)
+        P = torch.cat(P)
+        return P.argmax(1), P
+
+
+def train_mono(pool, classes, seed, r: Recipe, log):
+    key = derive_seed(seed, "monolithic", sorted(classes))
+    model = Specialist(seed, 99).to(C.DEVICE)  # shard id 99 = monolithic trunk seed
+    for c in sorted(classes):
+        model.head.add_class(c, seed)
+    lut = torch.full((10,), -1, dtype=torch.long, device=C.DEVICE)
+    for i, c in enumerate(model.head.order):
+        lut[c] = i
+    tr = torch.cat([pool.tr_idx[c] for c in classes]); va = torch.cat([pool.va_idx[c] for c in classes])
+
+    def batches(ep):
+        g = torch.Generator().manual_seed(derive_seed(key, "order", ep))
+        perm = tr[torch.randperm(len(tr), generator=g).to(tr.device)]
+        for i in range(0, len(perm), r.batch_size):
+            ids = perm[i:i + r.batch_size]
+            xb = pool.norm(pool.train, ids)
+            yield (C.augment_crop_flip(xb) if r.augment else xb), lut[pool.train.y[ids]]
+
+    @torch.no_grad()
+    def val():
+        model.eval(); ok = 0
+        for i in range(0, len(va), 1000):
+            ids = va[i:i + 1000]; ok += (model(pool.norm(pool.val, ids)).argmax(1) == lut[pool.val.y[ids]]).sum().item()
+        return ok / len(va)
+
+    return _fit(model, model.parameters(), batches, val, r, key, log)
+
+
+def main():
+    from src.run_s3 import evaluate
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--classes", default="all")
+    a = ap.parse_args()
+    pool = Pool(C.load_split("repo")); r = Recipe(); log = lambda s: print(s, flush=True)
+    base = C.exp_id("cifar10", "S0", "resnet20mono", None, a.seed)
+    if not C.result_exists(base):
+        m, st = train_mono(pool, list(range(10)), a.seed, r, log)
+        C.write_result(base, {"recipe": r.__dict__, "train": st, "eval": evaluate(Mono(m, list(range(10))), pool),
+                              "params": C.count_params(m)})
+        log(f"wrote {base}: {st['epochs']} epochs {st['seconds']:.0f}s")
+    for c in (range(10) if a.classes == "all" else [int(x) for x in a.classes.split(",")]):
+        eid = C.exp_id("cifar10", "S0", "resnet20mono", C.CIFAR10_CLASSES[c], a.seed)
+        if C.result_exists(eid):
+            continue
+        keep = [k for k in range(10) if k != c]
+        m, st = train_mono(pool, keep, a.seed, r, log)
+        sysm = Mono(m, keep)
+        C.write_result(eid, {"recipe": r.__dict__, "deleted": [c], "deletion": {"ttc_seconds": st["seconds"], **st},
+                             "eval": evaluate(sysm, pool, deleted=[c]), "mia_scores": mia_scores(sysm, pool, c)})
+        log(f"wrote {eid}: TTC {st['seconds']:.0f}s")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except C.PauseRequested as e:
+        print("PAUSED:", e)
