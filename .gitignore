@@ -1,0 +1,50 @@
+# --- private working files: NEVER push ---
+PROMPT.md
+CLAUDE.md
+STATE.md
+DECISIONS.md
+run_loop.sh
+RUNNING.md
+.started
+reviews/
+papers/
+work/
+logs/
+results/.pids
+results/queue.txt
+results/PAUSE
+results/SHIFT
+SHIFT_REPORT.md
+
+# --- data, checkpoints, environments ---
+data/
+projects/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.npz
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# --- secrets ---
+.env
+.env.*
+*.pem
+*.key
+*token*
+credentials*
+
+# --- OS / LaTeX build junk ---
+.DS_Store
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
