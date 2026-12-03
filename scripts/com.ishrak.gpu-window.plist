@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.ishrak.gpu-window</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/caffeinate</string><string>-dimsu</string>
+    <string>/bin/bash</string><string>/Users/ishrak/Thesis_rebuild/unlearning-revision/scripts/gpu_window.sh</string>
+  </array>
+  <key>WorkingDirectory</key><string>/Users/ishrak/Thesis_rebuild/unlearning-revision</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><false/>
+  <key>StandardOutPath</key><string>/Users/ishrak/Thesis_rebuild/unlearning-revision/logs/gpu_window.out</string>
+  <key>StandardErrorPath</key><string>/Users/ishrak/Thesis_rebuild/unlearning-revision/logs/gpu_window.out</string>
+</dict>
+</plist>

@@ -17,6 +17,40 @@ from src.run_s0 import Mono
 from src.run_s3 import evaluate, mia_scores
 
 
+def finetune(pool, ck, seed, c, epochs=5, lr=1e-4):
+    """S6 deletion of class c from the S0 base checkpoint ck. Returns (model, retained classes, TTC seconds, samples).
+    Also used by src.audit_residual, which re-runs it to get the model (run_s0/s6 kept no S6 checkpoints)."""
+    t0 = time.perf_counter(); C.sync()
+    m = Specialist(seed, 99)
+    for k in ck["order"]:
+        m.head.add_class(k, seed)
+    m.load_state_dict(ck["state"])
+    del m.head.rows[str(c)]; m.head.order.remove(c)  # the deleted class can no longer be predicted
+    m.to(C.DEVICE)
+    keep = sorted(m.head.order)
+    lut = torch.full((10,), -1, dtype=torch.long, device=C.DEVICE)
+    for i, k in enumerate(m.head.order):
+        lut[k] = i
+    tr = torch.cat([pool.tr_idx[k] for k in keep])
+    seed_all(derive_seed(seed, "s6", c))
+    opt = torch.optim.AdamW(m.parameters(), lr=lr, weight_decay=5e-4)
+    crit = nn.CrossEntropyLoss(label_smoothing=0.15)
+    samples = 0
+    for ep in range(epochs):
+        m.train()
+        g = torch.Generator().manual_seed(derive_seed(seed, "s6-order", c, ep))
+        perm = tr[torch.randperm(len(tr), generator=g).to(tr.device)]
+        for i in range(0, len(perm), 64):
+            ids = perm[i:i + 64]
+            xb = C.augment_crop_flip(pool.norm(pool.train, ids))
+            opt.zero_grad(set_to_none=True); crit(m(xb), lut[pool.train.y[ids]]).backward(); opt.step()
+            samples += len(ids)
+        if C.PAUSE_FILE.exists():
+            raise C.PauseRequested("pause during S6")
+    C.sync(); ttc = time.perf_counter() - t0
+    return m, keep, ttc, samples
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=0)
@@ -32,34 +66,7 @@ def main():
         eid = C.exp_id("cifar10", "S6", cfg, C.CIFAR10_CLASSES[c], a.seed)
         if C.result_exists(eid):
             continue
-        t0 = time.perf_counter(); C.sync()
-        m = Specialist(a.seed, 99)
-        for k in ck["order"]:
-            m.head.add_class(k, a.seed)
-        m.load_state_dict(ck["state"])
-        del m.head.rows[str(c)]; m.head.order.remove(c)  # the deleted class can no longer be predicted
-        m.to(C.DEVICE)
-        keep = sorted(m.head.order)
-        lut = torch.full((10,), -1, dtype=torch.long, device=C.DEVICE)
-        for i, k in enumerate(m.head.order):
-            lut[k] = i
-        tr = torch.cat([pool.tr_idx[k] for k in keep])
-        seed_all(derive_seed(a.seed, "s6", c))
-        opt = torch.optim.AdamW(m.parameters(), lr=a.lr, weight_decay=5e-4)
-        crit = nn.CrossEntropyLoss(label_smoothing=0.15)
-        samples = 0
-        for ep in range(a.epochs):
-            m.train()
-            g = torch.Generator().manual_seed(derive_seed(a.seed, "s6-order", c, ep))
-            perm = tr[torch.randperm(len(tr), generator=g).to(tr.device)]
-            for i in range(0, len(perm), 64):
-                ids = perm[i:i + 64]
-                xb = C.augment_crop_flip(pool.norm(pool.train, ids))
-                opt.zero_grad(set_to_none=True); crit(m(xb), lut[pool.train.y[ids]]).backward(); opt.step()
-                samples += len(ids)
-            if C.PAUSE_FILE.exists():
-                raise C.PauseRequested("pause during S6")
-        C.sync(); ttc = time.perf_counter() - t0
+        m, keep, ttc, samples = finetune(pool, ck, a.seed, c, a.epochs, a.lr)
         sysm = Mono(m.eval(), keep)
         C.write_result(eid, {"config": vars(a), "deleted": [c], "approximate": True,
                              "deletion": {"ttc_seconds": ttc, "samples": samples, "epochs": a.epochs},

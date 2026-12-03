@@ -55,3 +55,4 @@ paper/*.fdb_latexmk
 paper/*.synctex.gz
 scripts/status_publisher.py
 scripts/phone_bridge.py
+.gpu_end_at
