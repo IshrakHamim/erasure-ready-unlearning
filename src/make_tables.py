@@ -280,6 +280,13 @@ def exactness(macros):
         zero = int((n[cols].fillna(0).max(axis=1) == 0).sum())
         macros["MpsExactClasses"] = str(zero); macros["MpsTestedClasses"] = str(len(n))
         macros["MpsScratchPairs"] = str(int(n.get("disagree_scratch0_scratch1", pd.Series(dtype=float)).notna().sum()))
+        macros["MpsSeeds"] = str(n.seed.nunique())
+        macros["MpsSeedPhrase"] = "one seed" if n.seed.nunique() == 1 else f"{['', 'one', 'two', 'three'][n.seed.nunique()]} seeds"
+    wa = raw / "mps_weight_check__all.json"
+    if wa.exists():  # every scratch build vs the deployed store, all seeds (src.mps_weight_check)
+        rows = json.loads(wa.read_text())["rows"]
+        macros["MpsWeightBuilds"] = str(len(rows))
+        macros["MpsWeightDiffering"] = str(sum(r["differing"] + r["missing"] for r in rows))
     w = sorted(raw.glob("cifar10__S3scratchweights__*.json"))
     if w:
         comp = json.loads(w[-1].read_text())["comparison"]

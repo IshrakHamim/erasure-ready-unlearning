@@ -45,3 +45,10 @@ Not cited (unverified or unnecessary): Polyzotis et al. SIGMOD Record 2018; Clip
 
 Other O5 candidate, verified 30 Nov via Crossref API, NOT in refs.bib (mokhov2018build was added 1 Dec, 22/22 cited):
 | mokhov2020buildjfp | extended version | V 30 Nov | Mokhov, Mitchell, Peyton Jones, "Build systems à la carte: Theory and practice", J. Funct. Program. 30, e11, 2020, doi:10.1017/S0956796820000088 |
+
+Added 4 Dec (Stanford agentic-review follow-up), verified via the arXiv API (titles, authors, dates, abstracts) and PMLR:
+| guo2020certified | certified removal: statistical indistinguishability instead of exactness (related, approximate) | V 4 Dec (PMLR v119 page + arXiv 1911.03030 "Accepted to ICML 2020") | PMLR 119:3832–3842 |
+| cosma2026ruler | representation-level verification; M2 oracle-comparative, M4 oracle-free (related + V&V) | V 4 Dec (arXiv API, abstract) — preprint | arXiv:2605.27569 (May 2026) |
+| dehghani2026sfra | source-free class relearning audit (head-only recovery of a forgotten class) (related + V&V) | V 4 Dec (arXiv API, abstract) — preprint | arXiv:2609.02018 (Sep 2026) |
+| sk2026idsisa | influence-guided SISA partitioning that concentrates forget requests in few shards (related, placement) | V 4 Dec (arXiv API, abstract) — preprint, submitted to IEEE | arXiv:2611.06519 (Nov 2026) |
+Our relearning test is few-shot (k labelled images of the class), not SFRA's source-free variant; the text says "in the spirit of".

@@ -1,0 +1,124 @@
+{
+ "rows": [
+  {
+   "seed": 0,
+   "deleted": "airplane",
+   "rep": 0,
+   "components": 10,
+   "missing": 0,
+   "values": 2540657,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 0,
+   "deleted": "airplane",
+   "rep": 1,
+   "components": 10,
+   "missing": 0,
+   "values": 2540657,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 0,
+   "deleted": "automobile",
+   "rep": 0,
+   "components": 10,
+   "missing": 0,
+   "values": 2540657,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 0,
+   "deleted": "bird",
+   "rep": 0,
+   "components": 10,
+   "missing": 0,
+   "values": 2540529,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 0,
+   "deleted": "cat",
+   "rep": 0,
+   "components": 10,
+   "missing": 0,
+   "values": 2540529,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 0,
+   "deleted": "deer",
+   "rep": 0,
+   "components": 10,
+   "missing": 0,
+   "values": 2540529,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 0,
+   "deleted": "dog",
+   "rep": 0,
+   "components": 10,
+   "missing": 0,
+   "values": 2540529,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 0,
+   "deleted": "dog",
+   "rep": 1,
+   "components": 10,
+   "missing": 0,
+   "values": 2540529,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 0,
+   "deleted": "frog",
+   "rep": 0,
+   "components": 10,
+   "missing": 0,
+   "values": 2540529,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 0,
+   "deleted": "horse",
+   "rep": 0,
+   "components": 10,
+   "missing": 0,
+   "values": 2540529,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 0,
+   "deleted": "ship",
+   "rep": 0,
+   "components": 10,
+   "missing": 0,
+   "values": 2540657,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 0,
+   "deleted": "truck",
+   "rep": 0,
+   "components": 10,
+   "missing": 0,
+   "values": 2540657,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  }
+ ]
+}

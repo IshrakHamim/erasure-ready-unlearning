@@ -38,6 +38,11 @@ def main():
            "|---|---|---|---|---|---|---|---|"]
     out += [f"| {s} | {n} | {r} | {k} | {m} | {nv:,} | {nd} | {mx:g} |" for s, n, r, k, m, nv, nd, mx in rows]
     (C.ROOT / "results" / "mps_weight_check.md").write_text("\n".join(out) + "\n")
+    # machine-readable copy for make_tables (all seeds; 4 Dec: seeds 1-2 added)
+    import json
+    (C.RESULTS_RAW / "mps_weight_check__all.json").write_text(json.dumps(
+        {"rows": [{"seed": s, "deleted": n, "rep": r, "components": k, "missing": m, "values": nv, "differing": nd,
+                   "max_abs_diff": mx} for s, n, r, k, m, nv, nd, mx in rows]}, indent=1))
     print("\n".join(out))
 
 
