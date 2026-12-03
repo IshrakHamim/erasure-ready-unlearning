@@ -446,6 +446,36 @@ def streams(macros, s0_ttc):
     macros["WlSeeds"] = str(len(W))
 
 
+def residual_audit(macros):
+    """Residual audit beyond outputs (src.audit_residual; Stanford-review follow-up, 4 Dec): few-shot head-only
+    relearning, embedding MIA and CKA for S0full / oracle / S6 / S3 / S3 scratch / stale vs retrained gate."""
+    import numpy as np
+    R = [json.loads(f.read_text()) for f in sorted((ROOT / "results" / "raw").glob("cifar10__audit__residual_v1__*.json"))]
+    if not R:
+        return
+    seeds = sorted({int(d["exp_id"].rsplit("__s", 1)[1]) for d in R})
+    macros["AuditN"] = str(len(R))
+    macros["AuditSeedPhrase"] = f"{['', 'one', 'two', 'three'][len(seeds)]} seed{'s' if len(seeds) > 1 else ''}"
+    get = lambda d, s, k: d["systems"][s]["relearn"][k]["forget_acc"]
+    for k, tag in (("10", "Ten"), ("100", "Hundred")):
+        for s, name in (("S0full", "Full"), ("oracle", "Oracle"), ("S6", "Ssix"), ("S3", "Sthree")):
+            macros[f"Relearn{tag}{name}"] = fmt(np.mean([get(d, s, k) for d in R]), 1, True)
+        diff = np.array([get(d, "S6", k) - get(d, "oracle", k) for d in R])
+        macros[f"Relearn{tag}SsixAbove"] = str(int((diff > 0).sum()))
+        g4 = np.array([get(d, "gate_S4", k) - get(d, "gate_S3", k) for d in R])
+        macros[f"Relearn{tag}GateDiff"] = fmt(g4.mean(), 1, True)
+        macros[f"Relearn{tag}GateAbove"] = str(int((g4 > 0).sum()))
+    emb = lambda s: np.array([d["systems"][s]["mia"]["emb_lr"] for d in R])
+    for s, name in (("S0full", "Full"), ("oracle", "Oracle"), ("S6", "Ssix"), ("S3", "Sthree"), ("gate_S4", "GateStale"), ("gate_S3", "GateNew")):
+        macros[f"EmbMia{name}"] = fmt(emb(s).mean(), 3)
+    macros["EmbMiaSsixAbove"] = str(int((emb("S6") > emb("oracle")).sum()))
+    cka = lambda pair: np.mean([d["cka"][pair]["forget_test"] for d in R])
+    macros["CkaSsixOracle"] = fmt(cka("S6|oracle"), 2); macros["CkaSsixFull"] = fmt(cka("S6|S0full"), 2)
+    macros["CkaFullOracle"] = fmt(cka("S0full|oracle"), 2)
+    ident = [d["S3_vs_scratch_embeddings_identical"] for d in R if "S3_vs_scratch_embeddings_identical" in d]
+    macros["AuditScratchIdentical"] = str(sum(ident)); macros["AuditScratchPairs"] = str(len(ident))
+
+
 def main():
     S.main()
     GEN.mkdir(parents=True, exist_ok=True); TAB.mkdir(parents=True, exist_ok=True)
@@ -527,6 +557,7 @@ def main():
     tradeoff(G, macros, s0_ttc)
     streams(macros, s0_ttc)
     mia_paired(macros)
+    residual_audit(macros)
     design_space(macros, s0_ttc)
     p1a(macros)
     exactness(macros)
