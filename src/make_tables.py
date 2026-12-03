@@ -474,6 +474,9 @@ def residual_audit(macros):
     macros["CkaFullOracle"] = fmt(cka("S0full|oracle"), 2)
     ident = [d["S3_vs_scratch_embeddings_identical"] for d in R if "S3_vs_scratch_embeddings_identical" in d]
     macros["AuditScratchIdentical"] = str(sum(ident)); macros["AuditScratchPairs"] = str(len(ident))
+    orc = [json.loads(f.read_text()) for f in sorted((ROOT / "results" / "raw").glob("cifar10__S0oracle__*.json"))]
+    if orc:  # S0 retrains repeated on 4 Dec vs the run_s0 predictions of 25-27 Nov (cross-day MPS determinism)
+        macros["OracleN"] = str(len(orc)); macros["OracleIdentical"] = str(sum(d["test_pred_identical"] for d in orc))
 
 
 def main():
