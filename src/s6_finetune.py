@@ -21,7 +21,7 @@ def finetune(pool, ck, seed, c, epochs=5, lr=1e-4):
     """S6 deletion of class c from the S0 base checkpoint ck. Returns (model, retained classes, TTC seconds, samples).
     Also used by src.audit_residual, which re-runs it to get the model (run_s0/s6 kept no S6 checkpoints)."""
     t0 = time.perf_counter(); C.sync()
-    m = Specialist(seed, 99)
+    m = Specialist(seed, 99, 3, ck.get("width", 1))  # width saved by src.scale_s0
     for k in ck["order"]:
         m.head.add_class(k, seed)
     m.load_state_dict(ck["state"])

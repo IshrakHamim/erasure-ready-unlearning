@@ -27,7 +27,7 @@ def load_mono(path):
     """Load a monolithic checkpoint (base.pt or oracle_del*.pt) as a Specialist on the device."""
     from src.system import Specialist
     ck = torch.load(path, map_location="cpu", weights_only=False)
-    m = Specialist(ck.get("seed", 0), 99)
+    m = Specialist(ck.get("seed", 0), 99, 3, ck.get("width", 1))
     for k in ck["order"]:
         m.head.add_class(k, ck.get("seed", 0))
     m.load_state_dict(ck["state"])

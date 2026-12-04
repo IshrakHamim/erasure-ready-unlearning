@@ -21,7 +21,9 @@ Tests (no test sees c's deployed label output, so they apply to systems that can
 Writes results/raw/cifar10__audit__residual_v1__del-<c>__s<seed>.json and the embeddings (float16) to
 checkpoints/audit/ for the noise-floor comparison in src.audit_summary.
 
-Usage: .venv/bin/python -m src.audit_residual --seed 0 [--classes all]
+Usage: .venv/bin/python -m src.audit_residual --seed 0 [--classes all] [--width 4]
+--width 4 (review 2, scale study): the same audit on ResNet-20x4 monoliths (src.scale_s0: base + oracle_del*.pt) and
+the S3 width-4 store; S6 is the same fine-tune applied to the width-4 base (its TTC is recorded).
 """
 import argparse
 import json
@@ -144,24 +146,29 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--classes", default="all")
+    ap.add_argument("--width", type=int, default=1)
     a = ap.parse_args()
     log = lambda s: print(s, flush=True)
+    w = a.width; wtag = "" if w == 1 else f"w{w}"
+    mono_dir = C.CKPT_DIR / f"S0{wtag}_seed{a.seed}"
+    cfgname = "residual_v1" if w == 1 else f"residual_w{w}_v1"
+    oracle_of = (lambda s, c: oracle_path(s, c)) if w == 1 else (lambda s, c: mono_dir / f"oracle_del{c}.pt")
     pool = Pool(C.load_split("repo"))
     yte = pool.test.y.cpu().numpy(); yva = pool.val.y.cpu().numpy()
-    base_ck = torch.load(C.CKPT_DIR / f"S0_seed{a.seed}" / "base.pt", map_location="cpu", weights_only=False)
-    s0full = load_mono(C.CKPT_DIR / f"S0_seed{a.seed}" / "base.pt")
-    cfg = SystemConfig(seed=a.seed)
-    store = Store(C.CKPT_DIR / f"S3cap875nat_seed{a.seed}")
+    base_ck = torch.load(mono_dir / "base.pt", map_location="cpu", weights_only=False)
+    s0full = load_mono(mono_dir / "base.pt")
+    cfg = SystemConfig(seed=a.seed, width=w)
+    store = Store(C.CKPT_DIR / f"S3cap875nat{wtag}_seed{a.seed}")
     orig = ErasureSystem(cfg, pool, store, log=log); r0 = orig.build()
     assert r0["slices_trained"] == 0 and not r0["gate_trained"], "S3 store incomplete: audit must not train"
     stale_gate = orig.gate
     AUDIT_DIR.mkdir(parents=True, exist_ok=True)
 
     for c in (range(10) if a.classes == "all" else [int(x) for x in a.classes.split(",")]):
-        eid = C.exp_id("cifar10", "audit", "residual_v1", C.CLASSES[c], a.seed)
+        eid = C.exp_id("cifar10", "audit", cfgname, C.CLASSES[c], a.seed)
         if C.result_exists(eid):
             continue
-        if not oracle_path(a.seed, c).exists():
+        if not oracle_of(a.seed, c).exists():
             log(f"no oracle for class {c} (run src.audit_oracle first): skipped"); continue
         t0 = time.time()
         # image sets (member ids drawn exactly as run_s3.mia_scores)
@@ -173,8 +180,8 @@ def main():
         ret_te = torch.tensor(np.sort(rng.choice(np.flatnonzero(yte != c), 2000, replace=False)), device=C.DEVICE)
         va_ids = {k: pool.va_idx[k].cpu().numpy() for k in range(10)}
 
-        oracle = load_mono(oracle_path(a.seed, c))
-        s6, keep, _, _ = finetune(pool, base_ck, a.seed, c)
+        oracle = load_mono(oracle_of(a.seed, c))
+        s6, keep, s6_ttc, _ = finetune(pool, base_ck, a.seed, c)
         s6.eval()
         un = ErasureSystem(cfg, pool, store, log=log); ru = un.delete([c])
         assert ru["slices_trained"] == 0 and not ru["gate_trained"], "unlearned S3 not in store"
@@ -187,7 +194,7 @@ def main():
             models["S3scr"] = ("sys", scr)
         fx = {"mono": mono_feats, "sys": sys_feats, "gate": gate_feats}
 
-        res = {"deleted": [c], "n_members": len(mem), "n_nonmembers": len(non), "kshots": list(KSHOTS),
+        res = {"deleted": [c], "width": w, "s6_ttc_seconds": s6_ttc, "n_members": len(mem), "n_nonmembers": len(non), "kshots": list(KSHOTS),
                "probe_seeds": list(PROBE_SEEDS), "systems": {}}
         emb = {}
         for name, (kind, m) in models.items():
@@ -222,12 +229,12 @@ def main():
                 np.array_equal(emb["S3"]["retain_test"], emb["S3scr"]["retain_test"]))
         # S6 re-run vs the S6 run reported in the paper: same predictions -> the audited model is the reported one
         ref = C.result_path(C.exp_id("cifar10", "S6", "finetune_e5_lr0.0001", C.CLASSES[c], a.seed))
-        if ref.exists():
+        if w == 1 and ref.exists():  # the reported S6 runs are width 1
             pa = Mono(s6, keep).predict(pool.test)[0].cpu().numpy()
             pb = np.array(json.loads(ref.read_text())["eval"]["gate"]["pred"])
             res["S6_rerun_pred_agreement"] = float((pa == pb).mean())
         res["seconds"] = time.time() - t0
-        np.savez_compressed(AUDIT_DIR / f"emb_seed{a.seed}_del{c}.npz",
+        np.savez_compressed(AUDIT_DIR / f"emb{wtag}_seed{a.seed}_del{c}.npz",
                             **{f"{n}__{k}": v.astype(np.float16) for n, d in emb.items() for k, v in d.items()})
         C.write_result(eid, res)
         sy = res["systems"]
