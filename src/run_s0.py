@@ -38,10 +38,11 @@ class Mono:
         return P.argmax(1), P
 
 
-def train_mono(pool, classes, seed, r: Recipe, log, hook=None):
-    """hook(model, val_acc) is called after every epoch's validation (src.s0_budget); it does not change training."""
-    key = derive_seed(seed, "monolithic", sorted(classes))
-    model = Specialist(seed, 99).to(C.DEVICE)  # shard id 99 = monolithic trunk seed
+def train_mono(pool, classes, seed, r: Recipe, log, hook=None, width: int = 1):
+    """hook(model, val_acc) is called after every epoch's validation (src.s0_budget); it does not change training.
+    width: channel multiplier of the trunk (scale study, src.scale_s0); 1 = ResNet-20, identical to before."""
+    key = derive_seed(seed, "monolithic", sorted(classes)) if width == 1 else derive_seed(seed, "monolithic", sorted(classes), width)
+    model = Specialist(seed, 99, 3, width).to(C.DEVICE)  # shard id 99 = monolithic trunk seed
     for c in sorted(classes):
         model.head.add_class(c, seed)
     lut = torch.full((C.NUM_CLASSES,), -1, dtype=torch.long, device=C.DEVICE)

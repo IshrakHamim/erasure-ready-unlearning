@@ -103,10 +103,10 @@ class ClassKeyedCosineHead(nn.Module):
 
 
 class Specialist(nn.Module):
-    def __init__(self, seed: int, shard: int, n_blocks: int = 3):
+    def __init__(self, seed: int, shard: int, n_blocks: int = 3, width: int = 1):
         super().__init__()
         seed_all(derive_seed(seed, "specialist-trunk", shard))
-        self.trunk = ResNetCIFAR(n_blocks)
+        self.trunk = ResNetCIFAR(n_blocks, tuple(w * width for w in (16, 32, 64)))  # width 4 -> ResNet-20x4 (scale study)
         self.head = ClassKeyedCosineHead(self.trunk.out_dim)
 
     def forward(self, x):
@@ -156,6 +156,7 @@ class SystemConfig:
     replay_cap: float = 0.875
     replay_per_class: int = 5000
     n_blocks: int = 3                    # 3 -> ResNet-20 specialist
+    width: int = 1                       # channel multiplier of the specialist trunk (4 -> ResNet-20x4, scale study)
     gate_input: int = 16
     retrain_gate: bool = True            # False = S4 (approximate)
     specialist: Recipe = field(default_factory=Recipe)
@@ -195,6 +196,10 @@ def make_plan(cfg: SystemConfig, class_names: list[str]) -> list[list[int]]:
         plan = [list(g) for g in cfg.explicit_shards]
     elif cfg.placement == "semantic":
         plan = semantic_placement(class_names, cfg.num_shards)
+    elif cfg.placement == "pairsplit":  # adversarial grouping (review 2): the five confusable CIFAR-10 pairs are split
+        assert class_names == C.CIFAR10_CLASSES and cfg.num_shards == 2, "pairsplit is defined for CIFAR-10, K=2"
+        # airplane|ship, automobile|truck, bird|frog, cat|dog, deer|horse -> one of each pair per shard (names only)
+        plan = [[0, 1, 2, 3, 4], [5, 6, 7, 8, 9]]
     elif cfg.placement == "balanced":  # original repo: alternate classes over shards
         plan = [[c for c in range(len(class_names)) if c % cfg.num_shards == s] for s in range(cfg.num_shards)]
     else:
@@ -394,8 +399,11 @@ class ErasureSystem:
         return [[c for c in g if c not in self.deleted] for g in self.full_plan]
 
     def _specialist_key(self, shard, lineage):
-        return lineage_key("specialist", self.cfg.seed, shard, list(lineage), self.cfg.n_blocks, self.cfg.replay_cap,
-                           self.cfg.replay_per_class, asdict(self.cfg.specialist))
+        parts = ["specialist", self.cfg.seed, shard, list(lineage), self.cfg.n_blocks, self.cfg.replay_cap,
+                 self.cfg.replay_per_class, asdict(self.cfg.specialist)]
+        if self.cfg.width != 1:  # appended only for wider trunks, so every existing key is unchanged
+            parts.append(("width", self.cfg.width))
+        return lineage_key(*parts)
 
     def build(self, reuse_gate_if_not_retrain=True) -> dict:
         """(Re)build every component for the current plan. Returns a cost report."""
@@ -410,14 +418,14 @@ class ErasureSystem:
                 key = self._specialist_key(s, lin)
                 hit = self.store.get(key)
                 if hit is not None:
-                    model = Specialist(self.cfg.seed, s, self.cfg.n_blocks)
+                    model = Specialist(self.cfg.seed, s, self.cfg.n_blocks, self.cfg.width)
                     for c in hit["order"]:
                         model.head.add_class(c, self.cfg.seed)
                     model.load_state_dict(hit["state"]); model.to(C.DEVICE)
                     rep["slices_reused"] += 1
                     continue
                 if model is None:
-                    model = Specialist(self.cfg.seed, s, self.cfg.n_blocks).to(C.DEVICE)
+                    model = Specialist(self.cfg.seed, s, self.cfg.n_blocks, self.cfg.width).to(C.DEVICE)
                 model, st = train_slice(model, self.pool, self.cfg, s, lin, self.log)
                 self.store.put(key, {"state": {k: v.detach().cpu().clone() for k, v in model.state_dict().items()},
                                      "order": list(model.head.order), "stats": st})

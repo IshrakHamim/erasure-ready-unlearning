@@ -72,8 +72,9 @@ def main():
     ap.add_argument("--classes", default="all")
     ap.add_argument("--retrain-gate", type=int, default=1)
     ap.add_argument("--shards", type=int, default=2)
-    ap.add_argument("--placement", default="semantic", choices=["semantic", "balanced"])
+    ap.add_argument("--placement", default="semantic", choices=["semantic", "balanced", "pairsplit"])
     ap.add_argument("--patience", type=int, default=10, help="early-stopping patience of specialists and gate")
+    ap.add_argument("--width", type=int, default=1, help="specialist trunk channel multiplier (scale study: 4)")
     ap.add_argument("--likelihood", default="zipf", help="deletion-request distribution for --slice-order by_deletion_likelihood")
     a = ap.parse_args()
     lik = deletion_likelihood(a.likelihood) if a.slice_order == "by_deletion_likelihood" else None
@@ -82,12 +83,16 @@ def main():
         variant += f"K{a.shards}{a.placement[:3]}"
     if a.patience != 10:  # stopping-rule variant (self-review O1)
         variant += f"p{a.patience}"
+    if a.width != 1:  # scale study (wider specialist trunk)
+        variant += f"w{a.width}"
     cfg = SystemConfig(seed=a.seed, replay_cap=a.replay_cap, slice_order=a.slice_order, retrain_gate=bool(a.retrain_gate),
                        deletion_likelihood=lik, num_shards=a.shards, placement=a.placement,
-                       specialist=Recipe(patience=a.patience), gate=Recipe(batch_size=128, patience=a.patience))
+                       specialist=Recipe(patience=a.patience), gate=Recipe(batch_size=128, patience=a.patience),
+                       width=a.width)
     pool = Pool(C.load_split("repo"))
     store = Store(C.ROOT / "checkpoints" / f"{C.DS_TAG}{variant.replace('S4', 'S3') + ('' if a.retrain_gate else a.slice_order[:3])}_seed{a.seed}")  # S4 reuses the S3 store
-    cfgname = f"K{a.shards}{a.placement[:3]}_cap{int(a.replay_cap*1000)}_{a.slice_order}" + (f"_p{a.patience}" if a.patience != 10 else "")
+    cfgname = f"K{a.shards}{a.placement[:3]}_cap{int(a.replay_cap*1000)}_{a.slice_order}" + (f"_p{a.patience}" if a.patience != 10 else "") \
+        + (f"_w{a.width}" if a.width != 1 else "")
     log = lambda s: print(s, flush=True)
 
     base_id = C.exp_id(C.DATASET, variant, cfgname, None, a.seed)

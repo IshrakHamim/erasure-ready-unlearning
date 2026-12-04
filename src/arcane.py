@@ -19,6 +19,12 @@ Optional calibrated variant (NOT part of ARCANE, labelled 'cal'): each score is 
 validation score on its own class; uses only class-i data, so exactness is unaffected.
 Class deletion = drop sub-model f_c from the ensemble (no training). No trained component saw c afterwards -> exact.
 
+Variant 'rot' (Stanford review 2, 4 Dec; NOT ARCANE's objective, a stronger per-class one-class learner): each f_i is a
+rotation classifier trained on the four rotations (0/90/180/270 deg) of class-i images only (Golan & El-Yaniv,
+NeurIPS 2018; Hendrycks et al., NeurIPS 2019). Normality = mean log-probability of the correct rotation over the four
+rotations; anomaly score = its negative, aggregated by the lowest score as above. A supervised pretext task has no
+collapsed solution, so BatchNorm and biases are kept. Shared recipe (AdamW 8e-4, wd 5e-4, crop+flip), fixed epochs.
+
 Usage: .venv/bin/python -m src.arcane --seed 0 [--blocks 1] [--epochs 50]
 """
 import argparse
@@ -56,9 +62,12 @@ class OneClassNet(nn.Module):
     def __init__(self, seed: int, c: int, rep_dim: int = 32, variant: str = "base"):
         super().__init__()
         seed_all(derive_seed(seed, "arcane-init", c))
-        self.trunk = _no_bn(ResNetCIFAR(3)) if variant == "nobn" else _strip_affine(ResNetCIFAR(3))
+        if variant == "rot":
+            self.trunk = ResNetCIFAR(3)
+        else:
+            self.trunk = _no_bn(ResNetCIFAR(3)) if variant == "nobn" else _strip_affine(ResNetCIFAR(3))
         self.variant = variant
-        self.proj = nn.Linear(self.trunk.out_dim, rep_dim, bias=False)
+        self.proj = nn.Linear(self.trunk.out_dim, 4) if variant == "rot" else nn.Linear(self.trunk.out_dim, rep_dim, bias=False)
         self.register_buffer("center", torch.zeros(rep_dim))
         self.register_buffer("scale", torch.ones(()))  # calibration (cal variant only)
 
@@ -66,7 +75,16 @@ class OneClassNet(nn.Module):
         return self.proj(self.trunk(x))
 
     def score(self, x):
+        if self.variant == "rot":  # anomaly = -mean_k log p(rotation k | x rotated by k)
+            lp = torch.stack([torch.log_softmax(self(torch.rot90(x, k, (2, 3))), 1)[:, k] for k in range(4)], 1)
+            return -lp.mean(1)
         return ((self(x) - self.center) ** 2).sum(1)
+
+
+def rotations(xb):
+    """The four rotations of a batch and their labels 0..3."""
+    return torch.cat([torch.rot90(xb, k, (2, 3)) for k in range(4)]), \
+        torch.arange(4, device=xb.device).repeat_interleave(len(xb))
 
 
 def train_one_class(pool: Pool, c: int, seed: int, epochs: int, blocks: int, store: Store, log, bs=64,
@@ -78,10 +96,13 @@ def train_one_class(pool: Pool, c: int, seed: int, epochs: int, blocks: int, sto
     perm = ids[torch.randperm(len(ids), generator=g0).to(ids.device)]
     blk = [perm[j::blocks] for j in range(blocks)]
     model = OneClassNet(seed, c, variant=variant).to(C.DEVICE)
-    with torch.no_grad():  # fixed centre from initial outputs (first batch, eval-mode BN would be untrained -> train mode)
-        model.train(); model.center.copy_(model(pool.norm(pool.train, perm[:bs])).mean(0))
+    if variant == "rot":
+        lr, wd = 8e-4, 5e-4  # shared recipe of every supervised component
+    if variant != "rot":  # rotation variant has no centre
+        with torch.no_grad():  # fixed centre from initial outputs (first batch, eval-mode BN would be untrained -> train mode)
+            model.train(); model.center.copy_(model(pool.norm(pool.train, perm[:bs])).mean(0))
     seed_all(derive_seed(key_base, "opt"))
-    opt = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=wd)
+    opt = (torch.optim.AdamW if variant == "rot" else torch.optim.Adam)(model.parameters(), lr=lr, weight_decay=wd)
     samples = steps = 0; t0 = time.perf_counter(); C.sync(); hist = []
     ep_per_block = max(1, epochs // blocks)
     for j in range(blocks):
@@ -100,7 +121,11 @@ def train_one_class(pool: Pool, c: int, seed: int, epochs: int, blocks: int, sto
                 b = b_ids[i:i + bs]
                 xb = C.augment_crop_flip(pool.norm(pool.train, b))
                 opt.zero_grad(set_to_none=True)
-                loss = ((model(xb) - model.center) ** 2).sum(1).mean()
+                if variant == "rot":
+                    xr, yr = rotations(xb)
+                    loss = nn.functional.cross_entropy(model(xr), yr)
+                else:
+                    loss = ((model(xb) - model.center) ** 2).sum(1).mean()
                 loss.backward(); opt.step()
                 samples += len(b); steps += 1; tot += loss.item() * len(b)
             hist.append({"block": j, "epoch": ep + 1, "train_loss": tot / len(b_ids)})
@@ -124,7 +149,7 @@ def diagnostic(sys_, pool):
     y = pool.test.y.cpu().numpy(); out = {}
     for c, m in sys_.models.items():
         f = torch.cat([m(xb) for xb, _ in pool.test.batches(1000, False, False)])
-        s = ((f - m.center) ** 2).sum(1).cpu().numpy()
+        s = torch.cat([m.score(xb) for xb, _ in pool.test.batches(1000, False, False)]).cpu().numpy()
         out[c] = {"auc_own_vs_rest": float(roc_auc_score(y == c, -s)), "feature_std": float(f.std(0).mean())}
     return out
 
@@ -188,7 +213,7 @@ def main():
     ap.add_argument("--epochs", type=int, default=50)
     ap.add_argument("--blocks", type=int, default=1)
     ap.add_argument("--classes", default="all")
-    ap.add_argument("--variant", default="base", choices=["base", "nobn"])
+    ap.add_argument("--variant", default="base", choices=["base", "nobn", "rot"])
     a = ap.parse_args()
     pool = Pool(C.load_split("repo")); log = lambda s: print(s, flush=True)
     store = Store(C.CKPT_DIR / f"S5_seed{a.seed}")
