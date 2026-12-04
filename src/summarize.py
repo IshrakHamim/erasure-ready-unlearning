@@ -76,7 +76,7 @@ def deletion_rows(R):
             s0_pred[(seed, dele)] = np.asarray(d["eval"]["gate"].get("pred", []))
     for eid, d in R.items():
         system, cfg, dele, seed = parse_id(eid)
-        if dele not in CLASSES or system.endswith("scratch") or system.startswith("seq") or system == "S0budget":
+        if dele not in CLASSES or system.endswith("scratch") or system.startswith("seq") or system in ("S0budget", "S0oracle", "audit"):  # audit-only records (4 Dec): no eval block
             continue
         c = CLASSES.index(dele)
         dep = d.get("deletion", {})

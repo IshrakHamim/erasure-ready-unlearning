@@ -469,6 +469,7 @@ def residual_audit(macros):
     for s, name in (("S0full", "Full"), ("oracle", "Oracle"), ("S6", "Ssix"), ("S3", "Sthree"), ("gate_S4", "GateStale"), ("gate_S3", "GateNew")):
         macros[f"EmbMia{name}"] = fmt(emb(s).mean(), 3)
     macros["EmbMiaSsixAbove"] = str(int((emb("S6") > emb("oracle")).sum()))
+    macros["EmbMiaGateAbove"] = str(int((emb("gate_S4") > emb("gate_S3")).sum()))
     cka = lambda pair: np.mean([d["cka"][pair]["forget_test"] for d in R])
     macros["CkaSsixOracle"] = fmt(cka("S6|oracle"), 2); macros["CkaSsixFull"] = fmt(cka("S6|S0full"), 2)
     macros["CkaFullOracle"] = fmt(cka("S0full|oracle"), 2)

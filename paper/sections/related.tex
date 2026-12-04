@@ -1,19 +1,18 @@
 \section{Background and Related Work}\label{sec:related}
 
 \emph{Exact unlearning by architecture.} Cao and Yang~\cite{cao2015forget} first framed forgetting as a systems
-property: transform learning into a summation form so that removing a sample updates a few summations instead of
-retraining. SISA~\cite{bourtoule2021sisa} generalises the idea to deep networks by \emph{s}harding the data,
+property: in summation form, removing a sample updates a few sums instead of retraining. SISA~\cite{bourtoule2021sisa} generalises the idea to deep networks by \emph{s}harding the data,
 \emph{i}solating one model per shard, \emph{s}licing each shard and saving a checkpoint per slice, and
 \emph{a}ggregating the shard outputs; a deletion retrains one shard from the slice that held the sample. Later designs
 change what is isolated: SAFE~\cite{dukler2023safe} lets small shards share data along a shard graph to recover
 accuracy at a higher forgetting cost, and S3T~\cite{chowdhury2025s3t} trains parameter-efficient layers on slices in
-sequence, so a deletion deactivates layers instead of retraining them. These designs target sample-level requests,
+sequence, so a deletion deactivates layers instead of retraining them; IDSISA~\cite{sk2026idsisa} uses influence scores to
+concentrate likely requests in few shards, a sample-level analogue of class-aware placement. These designs target sample-level requests,
 and SISA's cost analysis assumes that a request touches few shards. A class-level request violates that assumption
 under random placement: every shard holds the class, so SISA degenerates to retraining all shards.
 GraphEraser~\cite{chen2022graph} and RecEraser~\cite{chen2022rec} keep the partition-and-aggregate pattern but learn
 the aggregator, which then sees every partition; its own lineage must be handled for the system to stay exact---the
-issue that our original gate ignored. KNOT~\cite{su2023knot} clusters federated clients so that only one cluster
-retrains. ARCANE~\cite{yan2022arcane} is the closest design to ours.
+issue that our original gate ignored. ARCANE~\cite{yan2022arcane} is the closest design to ours.
 
 \emph{Relation to ARCANE.} ARCANE partitions the data by class and trains one one-class classifier per class with a
 class-centre objective; the class with the lowest anomaly score wins. A class-level request drops one model and
@@ -35,7 +34,8 @@ at the granularity of trained components.
 \emph{Approximate unlearning.} Fine-tuning on the retain data, gradient-based scrubbing~\cite{golatkar2020eternal,graves2021amnesiac},
 teacher--student methods such as SCRUB~\cite{kurmanji2023scrub}, saliency-guided updates such as SalUn~\cite{fan2024salun}
 and, for whole classes, shifting the decision boundary~\cite{chen2023boundary} change a trained model so that it
-behaves as if the data were absent. They are cheap but give no lineage guarantee:
+behaves as if the data were absent; certified removal~\cite{guo2020certified} bounds how distinguishable the result
+is from a retrain, for linear models. They are cheap but give no lineage guarantee:
 Thudi et al.~\cite{thudi2022auditable} argue that unlearning can only be audited through the training procedure, not
 from the resulting weights. We include one fine-tuning baseline for context and label it approximate.
 
@@ -45,9 +45,13 @@ itself leak the deleted data. Eisenhofer et al.~\cite{eisenhofer2025verifiable} 
 verifiable by a third party with cryptographic proofs of unlearning. Recent work also questions how unlearning is
 evaluated: class-unlearning metrics can miss leakage through the remaining classes' outputs~\cite{ebrahimpour2026leakage},
 and concurrent work compares efficient unlearning with retraining stopped early, asking whether a saving only
-reflects a smaller training budget~\cite{ding2026ease}. Our pitfalls concern the cost side of this question: what is
+reflects a smaller training budget~\cite{ding2026ease}. Representation-level metrics~\cite{cosma2026ruler} and
+relearning audits~\cite{dehghani2026sfra} show that zero forget accuracy can hide a class that the features still encode. Our pitfalls concern the cost side of this question: what is
 counted as the time of a request, and which retrain recipe is the baseline.
 
 \emph{Gap.} Prior designs are each evaluated against a full retrain or SISA under their own recipe and cost
 accounting; none compares the whole placement spectrum for class-level requests under one recipe and one accounting,
 or checks exactness with a lineage audit and a from-scratch equivalence test.
+% Column break of p. 2 falls here (Sec. III heading does not fit): keep the slack at the column foot instead of
+% between paragraphs (underfull \vbox, badness 10000). Remove if the text of pp. 1-2 changes.
+\par\vspace{0pt plus 1fill}

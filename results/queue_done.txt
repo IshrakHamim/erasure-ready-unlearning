@@ -106,3 +106,17 @@ env ERASE_DATASET=cifar100c .venv/bin/python -m src.s0_budget --seed 1
 env ERASE_DATASET=cifar100c .venv/bin/python -m src.run_s3 --seed 2
 env ERASE_DATASET=cifar100c .venv/bin/python -m src.run_s0 --seed 2
 env ERASE_DATASET=cifar100c .venv/bin/python -m src.s0_budget --seed 2
+.venv/bin/python -m src.audit_oracle --seed 0
+.venv/bin/python -m src.audit_residual --seed 0
+.venv/bin/python -m src.scratch_ref --seed 1 --cls 0 --rep 0
+.venv/bin/python -m src.scratch_ref --seed 1 --cls 0 --rep 1
+.venv/bin/python -m src.scratch_ref --seed 1 --cls 5 --rep 0
+.venv/bin/python -m src.scratch_ref --seed 1 --cls 5 --rep 1
+.venv/bin/python -m src.scratch_ref --seed 2 --cls 0 --rep 0
+.venv/bin/python -m src.scratch_ref --seed 2 --cls 0 --rep 1
+.venv/bin/python -m src.scratch_ref --seed 2 --cls 5 --rep 0
+.venv/bin/python -m src.scratch_ref --seed 2 --cls 5 --rep 1
+.venv/bin/python -m src.audit_oracle --seed 1
+.venv/bin/python -m src.audit_oracle --seed 2
+.venv/bin/python -m src.audit_residual --seed 1
+.venv/bin/python -m src.audit_residual --seed 2

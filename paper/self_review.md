@@ -119,3 +119,8 @@ Scaling (CIFAR-100 superclasses) is out of budget unless GPU time remains after 
   or stopping rule?", abstract, C2/C4, design guidance, conclusion, Pareto figure with S0's early-stopped curve, and
   the B2 title. O2 resolved by the reframing (no "only/useful" headline left; "only" survives once, qualified by
   "under the common recipe").
+- 4 Dec 12:00-13:00 (Stanford agentic reviewer, paperreview.ai, "lean accept" under NeurIPS framing): GPU bitwise check
+  extended to three seeds (F56; abstract/method/results/threats by macro), residual audit beyond outputs (F57/F58;
+  method sentence + results paragraph + abstract clause + conclusion clause), RULER/SFRA/IDSISA/certified removal cited
+  (verified 4 Dec), ARCANE diagnostics and name-free grouping clauses in threats. Still 8 pp (cuts in DECISIONS 4 Dec).
+  Not done (out of scope, stated as threats): ImageNet scale, measured multi-GPU, IDSISA experiment, official ARCANE code.

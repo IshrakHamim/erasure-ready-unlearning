@@ -1,0 +1,255 @@
+{
+  "exp_id": "cifar10__audit__residual_v1__del-truck__s0",
+  "git_commit": "952fb1e115b2b18f6a325c29e4abad138cc2e3e3",
+  "environment": {
+    "chip": "Apple M5 Pro",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.15",
+    "torch": "2.15.0",
+    "torchvision": "0.29.2",
+    "numpy": "2.5.5",
+    "device": "mps"
+  },
+  "written_at": "2026-12-04T03:11:02+0600",
+  "deleted": [
+    9
+  ],
+  "n_members": 1000,
+  "n_nonmembers": 1000,
+  "kshots": [
+    10,
+    100
+  ],
+  "probe_seeds": [
+    0,
+    1,
+    2
+  ],
+  "systems": {
+    "S0full": {
+      "mia": {
+        "emb_lr": 0.534664,
+        "maxprob": 0.5390485,
+        "neg_entropy": 0.538216,
+        "sorted_prob_lr": 0.5145255000000001
+      },
+      "relearn": {
+        "10": {
+          "forget_acc": 0.8746666666666666,
+          "retain_acc": 0.8945925925925926,
+          "forget_acc_per_probe_seed": [
+            0.876,
+            0.875,
+            0.873
+          ]
+        },
+        "100": {
+          "forget_acc": 0.9336666666666668,
+          "retain_acc": 0.8914814814814815,
+          "forget_acc_per_probe_seed": [
+            0.935,
+            0.935,
+            0.931
+          ]
+        }
+      },
+      "test_acc_retain": 0.895,
+      "forget_acc": 0.935
+    },
+    "oracle": {
+      "mia": {
+        "emb_lr": 0.509953,
+        "maxprob": 0.506544,
+        "neg_entropy": 0.507154,
+        "sorted_prob_lr": 0.49514549999999996
+      },
+      "relearn": {
+        "10": {
+          "forget_acc": 0.07066666666666667,
+          "retain_acc": 0.8984074074074074,
+          "forget_acc_per_probe_seed": [
+            0.091,
+            0.045,
+            0.076
+          ]
+        },
+        "100": {
+          "forget_acc": 0.5193333333333333,
+          "retain_acc": 0.8834444444444444,
+          "forget_acc_per_probe_seed": [
+            0.495,
+            0.522,
+            0.541
+          ]
+        }
+      },
+      "test_acc_retain": 0.9011111111111111,
+      "forget_acc": 0.0
+    },
+    "S6": {
+      "mia": {
+        "emb_lr": 0.527983,
+        "maxprob": 0.482434,
+        "neg_entropy": 0.481633,
+        "sorted_prob_lr": 0.5305615
+      },
+      "relearn": {
+        "10": {
+          "forget_acc": 0.8183333333333334,
+          "retain_acc": 0.8950370370370372,
+          "forget_acc_per_probe_seed": [
+            0.846,
+            0.813,
+            0.796
+          ]
+        },
+        "100": {
+          "forget_acc": 0.9186666666666667,
+          "retain_acc": 0.8915555555555557,
+          "forget_acc_per_probe_seed": [
+            0.919,
+            0.923,
+            0.914
+          ]
+        }
+      },
+      "test_acc_retain": 0.9023333333333333,
+      "forget_acc": 0.0
+    },
+    "S3": {
+      "mia": {
+        "emb_lr": 0.5157085,
+        "maxprob": 0.5178510000000001,
+        "neg_entropy": 0.51811,
+        "sorted_prob_lr": 0.4845085
+      },
+      "relearn": {
+        "10": {
+          "forget_acc": 0.049666666666666665,
+          "retain_acc": 0.855962962962963,
+          "forget_acc_per_probe_seed": [
+            0.001,
+            0.052,
+            0.096
+          ]
+        },
+        "100": {
+          "forget_acc": 0.5393333333333333,
+          "retain_acc": 0.837037037037037,
+          "forget_acc_per_probe_seed": [
+            0.547,
+            0.514,
+            0.557
+          ]
+        }
+      },
+      "test_acc_retain": 0.8554444444444445,
+      "forget_acc": 0.0
+    },
+    "gate_S4": {
+      "mia": {
+        "emb_lr": 0.5494185
+      },
+      "relearn": {
+        "10": {
+          "forget_acc": 0.0003333333333333333,
+          "retain_acc": 0.3834814814814815,
+          "forget_acc_per_probe_seed": [
+            0.001,
+            0.0,
+            0.0
+          ]
+        },
+        "100": {
+          "forget_acc": 0.37233333333333335,
+          "retain_acc": 0.365962962962963,
+          "forget_acc_per_probe_seed": [
+            0.369,
+            0.383,
+            0.365
+          ]
+        }
+      }
+    },
+    "gate_S3": {
+      "mia": {
+        "emb_lr": 0.5318315
+      },
+      "relearn": {
+        "10": {
+          "forget_acc": 0.0,
+          "retain_acc": 0.3847037037037037,
+          "forget_acc_per_probe_seed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "100": {
+          "forget_acc": 0.37733333333333335,
+          "retain_acc": 0.3590740740740741,
+          "forget_acc_per_probe_seed": [
+            0.348,
+            0.401,
+            0.383
+          ]
+        }
+      }
+    },
+    "S3scr": {
+      "mia": {
+        "emb_lr": 0.5157085,
+        "maxprob": 0.5178510000000001,
+        "neg_entropy": 0.51811,
+        "sorted_prob_lr": 0.4845085
+      },
+      "relearn": {
+        "10": {
+          "forget_acc": 0.049666666666666665,
+          "retain_acc": 0.855962962962963,
+          "forget_acc_per_probe_seed": [
+            0.001,
+            0.052,
+            0.096
+          ]
+        },
+        "100": {
+          "forget_acc": 0.5393333333333333,
+          "retain_acc": 0.837037037037037,
+          "forget_acc_per_probe_seed": [
+            0.547,
+            0.514,
+            0.557
+          ]
+        }
+      },
+      "test_acc_retain": 0.8554444444444445,
+      "forget_acc": 0.0
+    }
+  },
+  "cka": {
+    "S6|oracle": {
+      "forget_test": 0.3693986237049103,
+      "retain_test": 0.8714246153831482
+    },
+    "S0full|oracle": {
+      "forget_test": 0.1939411759376526,
+      "retain_test": 0.8446893095970154
+    },
+    "S6|S0full": {
+      "forget_test": 0.8899017572402954,
+      "retain_test": 0.9829242825508118
+    },
+    "gate_S4|gate_S3": {
+      "forget_test": 0.6394420862197876,
+      "retain_test": 0.8850306272506714
+    },
+    "S3|S3scr": {
+      "forget_test": 1.0,
+      "retain_test": 1.0
+    }
+  },
+  "S3_vs_scratch_embeddings_identical": true,
+  "S6_rerun_pred_agreement": 1.0,
+  "seconds": 63.198055028915405
+}

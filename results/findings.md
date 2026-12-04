@@ -437,3 +437,25 @@ F55 seed 2, stopped S0 (1 Dec 04:56) -> F55 FINAL, 3 seeds pooled (60 paired req
 S0 658 s / 75.1% (1.04x; S3 slower in 28/60, range 41-1347 s); S0 stopped at 35 epochs 346 s / 72.9%, more accurate
 than S3 in 60/60. Paper text ("three seeds" by macro, "no faster", "saved nothing", "vanishes") checked in the PDF:
 holds (pooled speed-up unchanged at 1.04x). Source raw/cifar100c__S0budget__*__s2.
+
+## Stanford agentic-review follow-up (4 Dec 2026, interactive GPU window 01:29-09:00)
+F56. **GPU bitwise exactness holds on three seeds.** Scratch S3 builds for airplane + dog, two repetitions each, seeds 1
+and 2 (8 builds, 03:11-05:43): every component equals the deployed store's (built 25-27 Nov) in all 2.54 M values, and
+scratch rep 0 == rep 1. With seed 0: 20 scratch builds, 14 requests, 0 differing values; noise floor 0 for 6 pairs.
+Cross-day check: S0 retrains without c re-run on 4 Dec (src/audit_oracle.py, same code + seeds) reproduce the run_s0
+test predictions of 25-27 Nov in 30/30 (same epochs); S6 re-runs reproduce the reported S6 predictions in 30/30.
+Same software stack throughout (macOS 27.2.1, torch 2.15.0). Source: results/mps_weight_check.md,
+raw/mps_weight_check__all.json, raw/cifar10__S3scratch__*__s{1,2}.json, raw/cifar10__S0oracle__*.json.
+F57. **Output tests hide S6's residual; the representation still encodes the deleted class.** Residual audit
+(src/audit_residual.py, 30 requests, 3 seeds; summary results/residual_audit.md). Fresh cosine head on frozen
+penultimate features, 10 labelled val images of c + 100 per retained class (3 probe seeds): test accuracy on c =
+oracle (S0 retrained without c) 4.0%, S6 66.5% (above the oracle in 30/30), S0 before deletion 76.6%, S3 1.9%.
+k = 100: 52.0 / 86.5 / 89.4 / 48.8%. Embedding MIA (5-fold LR AUC, members = 1000 train images of c, non-members its
+1000 test images): oracle 0.500, S6 0.540 (28/30 above oracle), S0full 0.547, S3 0.496. Sorted-probability LR: S6 +0.039
+over oracle (28/30). Raw max-probability and entropy AUCs of S6 are BELOW chance (0.461 / 0.458: S6 is less confident on
+c's training images), i.e. a direction-agnostic attacker sees a signal too. Linear CKA on c's test images: S6 vs S0full
+0.91, S6 vs oracle 0.23 (noise floor oracle seed a vs seed b 0.59; S0full vs oracle 0.14).
+F58. **Exact systems: the audit adds nothing; stale router: it barely sees it.** S3's embeddings equal its scratch
+build's bitwise in 14/14 requests (all metrics identical). Stale gate (S4) vs retrained gate: embedding MIA 0.514 vs
+0.499 (23/30), relearning at k = 10 0.1 vs 0.2% (no gain), k = 100 +4.5 points (20/30). Representation probes give at
+most a weak signal for the stale router; the lineage audit flags it with certainty. Supports the V&V lesson (F3).

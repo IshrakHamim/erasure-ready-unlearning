@@ -52,3 +52,6 @@ Added 4 Dec (Stanford agentic-review follow-up), verified via the arXiv API (tit
 | dehghani2026sfra | source-free class relearning audit (head-only recovery of a forgotten class) (related + V&V) | V 4 Dec (arXiv API, abstract) — preprint | arXiv:2609.02018 (Sep 2026) |
 | sk2026idsisa | influence-guided SISA partitioning that concentrates forget requests in few shards (related, placement) | V 4 Dec (arXiv API, abstract) — preprint, submitted to IEEE | arXiv:2611.06519 (Nov 2026) |
 Our relearning test is few-shot (k labelled images of the class), not SFRA's source-free variant; the text says "in the spirit of".
+
+4 Dec: KNOT (su2023knot) no longer cited (cut for space; kept in refs.bib). 33 of 34 entries cited. IEEEtran BST control
+entry (not a reference) added at the top of refs.bib: references with more than six authors show "et al." (4 refs).

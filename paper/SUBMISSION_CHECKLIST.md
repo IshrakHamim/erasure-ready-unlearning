@@ -53,8 +53,11 @@ Draft written 28 Nov (Shift 4); re-check every item at the freeze (6 Dec 16:00).
       (`pdftotext paper/main.pdf - | grep -nE '\?\?|TODO|REVISIT|\[num'`).
 - [ ] US letter, IEEEtran `conference` class (unchanged).
 - [ ] No stretched columns: `cd paper && tectonic -X compile main.tex 2>&1 | grep -c 'badness 10000'` prints 0. The
-      `\vspace{0pt plus 1fill}` before "Requirement traceability" (results.tex) keeps p. 7's left-column slack at the
-      column foot (added 2 Dec); if text before it changes, remove it and look at p. 7 again.
+      `\vspace{0pt plus 1fill}` at the end of related.tex keeps p. 2's right-column slack at the column foot (added 4 Dec;
+      the 2 Dec one before "Requirement traceability" was removed when the results text changed); if pp. 1-2 change,
+      remove it and look at p. 2 again.
+- [ ] References with more than six authors print "first author et al." (IEEEtran BST control entry at the top of
+      refs.bib + \bstctlcite in main.tex, 4 Dec).
 - [ ] IEEE PDF eXpress: probably only for the FINAL version (Feb 2027); not needed for the initial submission unless
       EDAS asks.
 

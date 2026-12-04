@@ -1,0 +1,53 @@
+{
+  "exp_id": "cifar10__S0oracle__resnet20mono__del-bird__s2",
+  "git_commit": "952fb1e115b2b18f6a325c29e4abad138cc2e3e3",
+  "environment": {
+    "chip": "Apple M5 Pro",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.15",
+    "torch": "2.15.0",
+    "torchvision": "0.29.2",
+    "numpy": "2.5.5",
+    "device": "mps"
+  },
+  "written_at": "2026-12-04T07:36:27+0600",
+  "recipe": {
+    "batch_size": 64,
+    "lr": 0.0008,
+    "weight_decay": 0.0005,
+    "label_smoothing": 0.15,
+    "max_epochs": 100,
+    "min_epochs": 10,
+    "patience": 10,
+    "min_delta": 0.001,
+    "plateau_factor": 0.5,
+    "plateau_patience": 3,
+    "augment": true
+  },
+  "deleted": [
+    2
+  ],
+  "train": {
+    "epochs": 42,
+    "best_val_acc": 0.9095555555555556,
+    "samples": 1701000,
+    "steps": 26586,
+    "seconds": 388.27921533300105
+  },
+  "epochs_reference": 42,
+  "epochs": 42,
+  "retain_acc": 0.9045555591583252,
+  "retain_acc_reference": 0.9045555591583252,
+  "test_pred_agreement_with_reference": 1.0,
+  "test_pred_identical": true,
+  "reference_environment": {
+    "chip": "Apple M5 Pro",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.15",
+    "torch": "2.15.0",
+    "torchvision": "0.29.2",
+    "numpy": "2.5.5",
+    "device": "mps"
+  },
+  "checkpoint": "checkpoints/S0_seed2/oracle_del2.pt"
+}

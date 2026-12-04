@@ -1,0 +1,255 @@
+{
+  "exp_id": "cifar10__audit__residual_v1__del-dog__s0",
+  "git_commit": "952fb1e115b2b18f6a325c29e4abad138cc2e3e3",
+  "environment": {
+    "chip": "Apple M5 Pro",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.15",
+    "torch": "2.15.0",
+    "torchvision": "0.29.2",
+    "numpy": "2.5.5",
+    "device": "mps"
+  },
+  "written_at": "2026-12-04T03:07:12+0600",
+  "deleted": [
+    5
+  ],
+  "n_members": 1000,
+  "n_nonmembers": 1000,
+  "kshots": [
+    10,
+    100
+  ],
+  "probe_seeds": [
+    0,
+    1,
+    2
+  ],
+  "systems": {
+    "S0full": {
+      "mia": {
+        "emb_lr": 0.561283,
+        "maxprob": 0.5691700000000001,
+        "neg_entropy": 0.570758,
+        "sorted_prob_lr": 0.5619595
+      },
+      "relearn": {
+        "10": {
+          "forget_acc": 0.694,
+          "retain_acc": 0.9103703703703703,
+          "forget_acc_per_probe_seed": [
+            0.696,
+            0.755,
+            0.631
+          ]
+        },
+        "100": {
+          "forget_acc": 0.8453333333333334,
+          "retain_acc": 0.9025555555555557,
+          "forget_acc_per_probe_seed": [
+            0.852,
+            0.846,
+            0.838
+          ]
+        }
+      },
+      "test_acc_retain": 0.9018888888888889,
+      "forget_acc": 0.873
+    },
+    "oracle": {
+      "mia": {
+        "emb_lr": 0.5151950000000001,
+        "maxprob": 0.508375,
+        "neg_entropy": 0.5091169999999999,
+        "sorted_prob_lr": 0.4862025
+      },
+      "relearn": {
+        "10": {
+          "forget_acc": 0.0030000000000000005,
+          "retain_acc": 0.9121481481481482,
+          "forget_acc_per_probe_seed": [
+            0.003,
+            0.003,
+            0.003
+          ]
+        },
+        "100": {
+          "forget_acc": 0.418,
+          "retain_acc": 0.8928518518518519,
+          "forget_acc_per_probe_seed": [
+            0.41,
+            0.456,
+            0.388
+          ]
+        }
+      },
+      "test_acc_retain": 0.916,
+      "forget_acc": 0.0
+    },
+    "S6": {
+      "mia": {
+        "emb_lr": 0.547245,
+        "maxprob": 0.454685,
+        "neg_entropy": 0.447041,
+        "sorted_prob_lr": 0.5528605
+      },
+      "relearn": {
+        "10": {
+          "forget_acc": 0.598,
+          "retain_acc": 0.9134074074074073,
+          "forget_acc_per_probe_seed": [
+            0.605,
+            0.628,
+            0.561
+          ]
+        },
+        "100": {
+          "forget_acc": 0.802,
+          "retain_acc": 0.9062222222222222,
+          "forget_acc_per_probe_seed": [
+            0.809,
+            0.798,
+            0.799
+          ]
+        }
+      },
+      "test_acc_retain": 0.9175555555555556,
+      "forget_acc": 0.0
+    },
+    "S3": {
+      "mia": {
+        "emb_lr": 0.519712,
+        "maxprob": 0.520869,
+        "neg_entropy": 0.520739,
+        "sorted_prob_lr": 0.4956745
+      },
+      "relearn": {
+        "10": {
+          "forget_acc": 0.0,
+          "retain_acc": 0.8782592592592593,
+          "forget_acc_per_probe_seed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "100": {
+          "forget_acc": 0.39699999999999996,
+          "retain_acc": 0.8618888888888888,
+          "forget_acc_per_probe_seed": [
+            0.413,
+            0.413,
+            0.365
+          ]
+        }
+      },
+      "test_acc_retain": 0.8683333333333333,
+      "forget_acc": 0.0
+    },
+    "gate_S4": {
+      "mia": {
+        "emb_lr": 0.518762
+      },
+      "relearn": {
+        "10": {
+          "forget_acc": 0.0,
+          "retain_acc": 0.3984074074074074,
+          "forget_acc_per_probe_seed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "100": {
+          "forget_acc": 0.32466666666666666,
+          "retain_acc": 0.37551851851851853,
+          "forget_acc_per_probe_seed": [
+            0.318,
+            0.293,
+            0.363
+          ]
+        }
+      }
+    },
+    "gate_S3": {
+      "mia": {
+        "emb_lr": 0.500507
+      },
+      "relearn": {
+        "10": {
+          "forget_acc": 0.0,
+          "retain_acc": 0.3952962962962963,
+          "forget_acc_per_probe_seed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "100": {
+          "forget_acc": 0.20199999999999999,
+          "retain_acc": 0.3821481481481481,
+          "forget_acc_per_probe_seed": [
+            0.215,
+            0.136,
+            0.255
+          ]
+        }
+      }
+    },
+    "S3scr": {
+      "mia": {
+        "emb_lr": 0.519712,
+        "maxprob": 0.520869,
+        "neg_entropy": 0.520739,
+        "sorted_prob_lr": 0.4956745
+      },
+      "relearn": {
+        "10": {
+          "forget_acc": 0.0,
+          "retain_acc": 0.8782592592592593,
+          "forget_acc_per_probe_seed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "100": {
+          "forget_acc": 0.39699999999999996,
+          "retain_acc": 0.8618888888888888,
+          "forget_acc_per_probe_seed": [
+            0.413,
+            0.413,
+            0.365
+          ]
+        }
+      },
+      "test_acc_retain": 0.8683333333333333,
+      "forget_acc": 0.0
+    }
+  },
+  "cka": {
+    "S6|oracle": {
+      "forget_test": 0.2504875659942627,
+      "retain_test": 0.8800566792488098
+    },
+    "S0full|oracle": {
+      "forget_test": 0.20423488318920135,
+      "retain_test": 0.8781384825706482
+    },
+    "S6|S0full": {
+      "forget_test": 0.9545980095863342,
+      "retain_test": 0.9892887473106384
+    },
+    "gate_S4|gate_S3": {
+      "forget_test": 0.5809506177902222,
+      "retain_test": 0.8840168118476868
+    },
+    "S3|S3scr": {
+      "forget_test": 1.0,
+      "retain_test": 1.0
+    }
+  },
+  "S3_vs_scratch_embeddings_identical": true,
+  "S6_rerun_pred_agreement": 1.0,
+  "seconds": 54.92210102081299
+}

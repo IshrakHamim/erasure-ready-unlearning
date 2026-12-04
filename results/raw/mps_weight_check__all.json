@@ -119,6 +119,86 @@
    "values": 2540657,
    "differing": 0,
    "max_abs_diff": 0.0
+  },
+  {
+   "seed": 1,
+   "deleted": "airplane",
+   "rep": 0,
+   "components": 10,
+   "missing": 0,
+   "values": 2540657,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 1,
+   "deleted": "airplane",
+   "rep": 1,
+   "components": 10,
+   "missing": 0,
+   "values": 2540657,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 1,
+   "deleted": "dog",
+   "rep": 0,
+   "components": 10,
+   "missing": 0,
+   "values": 2540529,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 1,
+   "deleted": "dog",
+   "rep": 1,
+   "components": 10,
+   "missing": 0,
+   "values": 2540529,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 2,
+   "deleted": "airplane",
+   "rep": 0,
+   "components": 10,
+   "missing": 0,
+   "values": 2540657,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 2,
+   "deleted": "airplane",
+   "rep": 1,
+   "components": 10,
+   "missing": 0,
+   "values": 2540657,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 2,
+   "deleted": "dog",
+   "rep": 0,
+   "components": 10,
+   "missing": 0,
+   "values": 2540529,
+   "differing": 0,
+   "max_abs_diff": 0.0
+  },
+  {
+   "seed": 2,
+   "deleted": "dog",
+   "rep": 1,
+   "components": 10,
+   "missing": 0,
+   "values": 2540529,
+   "differing": 0,
+   "max_abs_diff": 0.0
   }
  ]
 }
