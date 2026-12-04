@@ -3,7 +3,7 @@
 % against results/findings.md after seeds 1-2 (Shift 10).
 
 \subsection{What the original system really did}\label{sec:res-gate}
-Run unchanged on the M5 Pro, the original code reproduces the paper's gated system within \OldGapMin--\OldGapMax{}
+Run unchanged on the M5 Pro, the original code reproduces its gated system within \OldGapMin--\OldGapMax{}
 points (one seed; \OldAccBeforeThree\% and \OldAccBeforeFive\% for 2$\times$3 and 2$\times$5, paper 73.12\% and
 72.55\%). The audit exposes three problems. (i) After-deletion accuracy counted only the \OldAcceptedFrac\% of test
 images the gate was confident about (\OldAcceptedAcc\%; every image: \OldAllImagesAcc\%). (ii) The speed-up divided a full retrain by the \emph{per-slice} average (\OldPerSliceSpeedup$\times$); end to end,
@@ -15,53 +15,52 @@ with zero accuracy on the class either way. Only lineage reveals the dependency.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.95\columnwidth]{../figs/original_audit.pdf}
+\includegraphics[width=0.86\columnwidth]{../figs/original_audit.pdf}
 \caption{Original system (2$\times$5, deleting \textit{dog}, one seed): (a) the claimed speed-up used one slice's
 time, not the end-to-end time with the gate retraining that exactness requires; (b) a stale and a retrained gate
 behave alike.}\label{fig:audit}
 \end{figure}
 
 \subsection{Exactness}
-The lineage audit passes for S0, S1, S2, S3 and S5 on every request and fails for S4 (its gate was trained on the
-deleted class) and S6 (its trunk was). The exactness test passes on deterministic CPU kernels for all \CpuProofClasses{} classes: every
-parameter, buffer and prediction of the unlearned system equals that of a scratch build, and the negative controls
-behave as required. At full scale on the MPS GPU (S3, \MpsTestedClasses{} requests over \MpsSeedPhrase), the unlearned system
-and independent scratch builds agree on every test prediction and weight (\MpsWeightBuilds{} builds, \MpsWeightDiffering{} differing values), as do
-two scratch builds of the same class (\MpsScratchPairs{} requests tested); S0 retrains repeated a week later reproduced
-their predictions in \OracleIdentical{} of \OracleN. PyTorch does not guarantee this determinism, so the procedure keeps the scratch-vs-scratch
-comparison as its criterion.
+The lineage audit passes for S0, S1, S2, S3 and S5 on every request and fails for S4 (gate) and S6 (trunk). The
+exactness test passes on deterministic CPU kernels for all \CpuProofClasses{} classes (every parameter, buffer and
+prediction equal; negative controls behave as required). At full scale on the MPS GPU (S3, \MpsTestedClasses{} requests, \MpsSeedPhrase), the unlearned system and independent
+scratch builds agree on every test prediction and weight (\MpsWeightBuilds{} builds, \MpsWeightDiffering{} differing
+values), as do two scratch builds of a class (\MpsScratchPairs{} requests); S0 retrains repeated a week later
+reproduced their predictions in \OracleIdentical{} of \OracleN. PyTorch does not guarantee this determinism, so the
+scratch-vs-scratch comparison remains the criterion.
 
 \subsection{Main comparison}
-Table~\ref{tab:main} compares the systems over all ten deleted classes. The monolithic reference S0 keeps
-\SzeroRetain\% retain accuracy and needs \SzeroTTC\,s per request. Random-placement SISA (S1) keeps
+Table~\ref{tab:main} compares the systems over all ten deleted classes. S0 keeps \SzeroRetain\% retain accuracy and
+needs \SzeroTTC\,s per request. Random-placement SISA (S1) keeps
 \SoneRetain\% but saves nothing on a class request (\SoneTTC\,s): every shard holds the class and is retrained.
 Under this common recipe, our system S3 is the only exact design that saves time at more than 80\% accuracy: \SthreeRetain\% at \SthreeTTC\,s
 (\SthreeSpeedup$\times$ faster than S0; \SthreeFlopSpeedup$\times$ fewer training FLOPs) with the default replay cap. Its gate is worth about
 \GateGain~points: the same specialists with an untrained max-softmax router (S2) reach only
-\StwoRetain\%. Keeping the stale gate (S4) gives the same accuracy as S3 (\SfourRetain\%); retraining the gate buys
-exactness, not accuracy. Our ARCANE-style reimplementation (S5) honours requests instantly but reaches only
-\SfiveRetain\% retain accuracy (\SfiveNobnRetain\% without batch normalisation): its one-class components'
-representations collapsed (Section~\ref{sec:disc}). All exact systems drive forget accuracy to zero and their
+\StwoRetain\%. The stale gate (S4) gives the same accuracy (\SfourRetain\%): retraining buys exactness, not accuracy. Our ARCANE-style reimplementation (S5) honours requests instantly but reaches only
+\SfiveRetain\% (\SfiveNobnRetain\% without batch normalisation): its one-class representations collapsed
+(Section~\ref{sec:res-robust}). All exact systems drive forget accuracy to zero and their
 membership-inference AUC on the deleted class to chance (S0 \SzeroMIA, S3 \SthreeMIA).
 The approximate baseline S6 shows what exactness costs: fine-tuning S0 on the retain data keeps \SsixRetain\% in
-\SsixTTC\,s (\SsixSpeedup$\times$ faster than S0), better than every exact design on both axes. It fails the lineage
-audit, since its trunk was trained on the deleted class, and that dependency is measurable: its MIA AUC
+\SsixTTC\,s (\SsixSpeedup$\times$ faster than S0), better than every exact design on both axes. Its trunk saw the
+deleted class, and that is measurable: its MIA AUC
 (\SsixMIA) is above S0's for the same seed and class in \SsixMiaAboveSzero{} of \SsixMiaPairs{} deletions
 (+\SsixMiaPairedDiff{} on average), although it stays within our
 pre-registered tolerance.
 The residual audit (\AuditN{} requests) shows what S6's zero forget accuracy hides: ten labelled images recover
 \RelearnTenSsix\% of the deleted class from its features, against \RelearnTenOracle\% for the retrained S0 (higher in
 \RelearnTenSsixAbove{} of \AuditN; \RelearnTenFull\% before unlearning), and an embedding attack separates members
-(AUC \EmbMiaSsix{} vs.\ \EmbMiaOracle). S3's features equal its scratch build's bit for bit
-(\AuditScratchIdentical/\AuditScratchPairs), so for an exact system the audit adds nothing. Nor does it expose the
-stale router (gate embedding AUC \EmbMiaGateStale{} vs.\ \EmbMiaGateNew; no relearning gain at $k=10$): only the
-lineage audit flags it.
+(AUC \EmbMiaSsix{} vs.\ \EmbMiaOracle), as does the reference-model attack (\RefMiaSsix{} vs.\ \RefMiaOracle{}
+for the retrained S0, higher in \RefMiaSsixAbove{} of \RefMiaSsixPairs). S3's features and outputs equal its scratch
+build's bit for bit (\AuditScratchIdentical/\AuditScratchPairs), so no attack, however strong, can tell them apart.
+The stale router leaves only a faint trace: gate embedding AUC \EmbMiaGateStale{} vs.\ \EmbMiaGateNew, no relearning
+gain at $k=10$, and a reference-attack AUC \RefMiaGateDiff{} above S3's in \RefMiaGateAbove{} of \RefMiaGatePairs{}
+requests---consistent, but far too weak to certify anything. Only the lineage audit flags it with certainty.
 
 \input{tables/main}
 
 \subsection{Replay cap and slice order}\label{sec:res-tradeoff}
-Table~\ref{tab:tradeoff} shows the two knobs that decide whether a deletion beats a full retrain. Replay samples are
-reprocessed in every later slice, so the cap sets the cost of a request: lowering it from 0.875 to 0.5 cuts the mean
+Table~\ref{tab:tradeoff} shows the two knobs that decide whether a deletion beats a full retrain. Lowering the replay cap from 0.875 to 0.5 cuts the mean
 TTC from \SthreeCapHighTTC\,s to \SthreeCapMidTTC\,s (\SthreeCapMidSpeedup$\times$ vs.\ S0) for less than a point of
 retain accuracy; 0.3 reaches \SthreeCapLowSpeedup$\times$ at \SthreeCapLowRetain\%, so returns diminish below 0.5. The cost of a request also
 depends on where its class sits (Fig.~\ref{fig:perclass}): a class in the last slice costs only the gate retraining (up to
@@ -74,16 +73,15 @@ does: at cap 0.5, \SthreeCapMidSlowerClasses{} of the ten requests are slower th
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.92\columnwidth]{../figs/per_class_ttc.pdf}
+\includegraphics[width=0.86\columnwidth]{../figs/per_class_ttc.pdf}
 \caption{TTC per deleted class (mean $\pm$ std, three seeds) in S3's slice order: S0 and S1 pay a full retrain for
 every class; S3's cost falls with the class's position in its shard.}\label{fig:perclass}
 \end{figure}
 
-The design space around S3 (cap 0.875, three seeds; Fig.~\ref{fig:pareto}) confirms what each component buys. Without replay the
-specialists forget their earlier slices and retain accuracy falls to \DsNoReplayRetain\%. Grouping classes by meaning
+The design space around S3 (cap 0.875, three seeds; Fig.~\ref{fig:pareto}) shows what each component buys. Without replay
+retain accuracy falls to \DsNoReplayRetain\%. Grouping classes by meaning
 matters: a balanced split that mixes vehicles and animals makes routing harder (\DsBalRetain\%, \DsBalTTC\,s), although
-its smaller largest shard bounds the worst case (\DsBalWorstSpeedup$\times$). Shard count moves S3 along the spectrum
-towards per-class placement: with $K=3$ only the vehicle requests get cheaper and the six-class shard still sets the
+its smaller largest shard bounds the worst case (\DsBalWorstSpeedup$\times$). More shards move S3 towards per-class placement: with $K=3$ the six-class shard still sets the
 worst case (\DsKthreeWorstSpeedup$\times$), while $K=5$ class pairs answer every request in about a minute
 (\DsKfiveTTC\,s, \DsKfiveSpeedup$\times$) at \DsKfiveRetain\%, a point no other design at the common recipe reaches (but see Section~\ref{sec:res-stop}). Random SISA
 with five shards is less accurate than with two (\DsSisaKfiveRetain\% vs.\ \SoneRetain\%, still above S3) and no cheaper
@@ -93,7 +91,7 @@ on one device (\DsSisaKfiveTTC\,s; \DsSisaKfiveParTTC\,s on five devices).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.92\columnwidth]{../figs/pareto.pdf}
+\includegraphics[width=0.88\columnwidth]{../figs/pareto.pdf}
 \caption{Retain accuracy vs.\ time-to-compliance (mean over classes and seeds; bars: std). The dashed line is S3's
 replay-cap sweep, the dotted line its shard-count sweep ($K=2,3,5$, cap 0.875); the solid line is S0's retrain stopped after 3--35
 epochs (best-validation checkpoint; \BudgetSeeds{} seeds); the open diamond is $K=5$ with patience 3. S2 and
@@ -101,8 +99,8 @@ S5 lie below the plotted range (values in the corner).}\label{fig:pareto}
 \end{figure}
 
 \subsection{Architecture or stopping rule?}\label{sec:res-stop}
-Every model above trains to early stopping with patience 10, as pre-registered, and that rule spends a long tail on
-the last point. Two experiments separate the saving of the architecture from that of the recipe. First, the same S0 retrain evaluated after a fixed number of epochs (Fig.~\ref{fig:pareto}, solid
+Early stopping with patience 10 (pre-registered) spends a long tail on the last point; two experiments separate the
+saving of the architecture from that of the recipe. First, the same S0 retrain evaluated after a fixed number of epochs (Fig.~\ref{fig:pareto}, solid
 line): stopped within S3's TTC it keeps \BudgetHighRetain\% (\BudgetHighTTC\,s; S3 \BudgetHighSthreeRetain\% in
 \BudgetHighSthreeTTC\,s), within cap 0.5's \BudgetMidRetain\% (S3 \BudgetMidSthreeRetain\%) and within cap 0.3's
 \BudgetLowRetain\% (S3 \BudgetLowSthreeRetain\%), more accurate in \BudgetHighWins, \BudgetMidWins{} and
@@ -114,26 +112,41 @@ of both systems: S3 stays \PthreeSpeedup$\times$ faster than S0 (\PtenSpeedup$\t
 about the exchange rate of early stopping. The one exception is the tightest deadline: with patience 3, $K=5$ answers in
 \TightSthreeTTC\,s (\TightFracSzero\% of a full retrain) at \TightSthreeRetain\%, while the monolith has \TightRetain\% after \TightE{} epochs
 (\TightTTC\,s; S3 ahead in \TightWins{} of \TightPairs), but one epoch later (\TightNextTTC\,s) \TightNextRetain\%. No other S3 point lies above
-the monolith's accuracy--time curve.
+the monolith's curve.
 On a second dataset the saving vanishes even against the full schedule: on CIFAR-100 with its 20 superclasses as
 classes (\CcSeedPhrase, \CcPairs{} paired requests), the 12-class shard makes S3 answer in \CcSthreeTTC\,s against
 \CcSzeroTTC\,s for a full retrain (slower on \CcSlowerThanSzero{} of \CcPairs) at \CcSthreeRetain\% vs.\ \CcSzeroRetain\%; stopped after \CcBudgetE{} epochs
 the monolith needs \CcBudgetTTC\,s and keeps \CcBudgetRetain\% (more accurate in \CcBudgetWins{} of \CcPairs).
 
+\subsection{Robustness of the findings}\label{sec:res-robust}
+\emph{Larger backbone.} With specialists and monolith four times wider (ResNet-20$\times$4, \ScaleParams\,M
+parameters; same gate and recipe; \ScaleSeedPhrase, \ScalePairs{} requests), S3 answers in \ScaleSthreeTTC\,s against
+\ScaleSzeroTTC\,s for a full retrain (\ScaleSpeedup$\times$; slower on \ScaleSlower) at \ScaleSthreeRetain\% vs.\
+\ScaleSzeroRetain\%, and the monolith stopped after \ScaleBudgetE{} epochs (\ScaleBudgetTTC\,s) keeps
+\ScaleBudgetRetain\% (more accurate in \ScaleBudgetWins{} of \ScalePairs).
+\emph{Grouping.} Splitting each confusable pair (airplane/ship, automobile/truck, bird/frog, cat/dog, deer/horse)
+over the two shards, an adversarial grouping fixed from names, lowers routing accuracy from \DsSemRouting\% to
+\DsPairRouting\% and retain accuracy to \DsPairRetain\% (\DsPairTTC\,s; \DsPairSeedPhrase).
+\emph{Per-class learner.} Replacing ARCANE's objective by rotation prediction~\cite{golan2018geometric,hendrycks2019selfsup},
+a one-class learner without a collapsed solution, raises the own-class AUC of the per-class models from
+\SfiveOneClassAUC{} to \SfiveRotOneClassAUC{} and retain accuracy to \SfiveRotRetain\% (\SfiveRotCalRetain\%
+calibrated; \SfiveRotSeedPhrase).
+\emph{Router.} The gate routes \GateRoutingAcc\% of test images correctly (\GateKfiveRoutingAcc\% with $K=5$) at ECE
+\GateECE{} (under-confident from label smoothing; retrained gates at most \GateECEAfterMax).
+
 \subsection{Request streams}\label{sec:res-streams}
-Measured sequences of five requests (three request orders $\times$ three seeds, \SeqRuns{} runs, store holding only
-the original components) cost S3 \SeqSthreeCum\,s in total (\SeqSthreeCumMin--\SeqSthreeCumMax\,s), against
-\SeqSzeroCum\,s for five full retrains of S0 (modelled from its measured single retrains; \SeqSpeedup$\times$):
-rebuilt slices are reused by later requests. S5 answers every request at no cost but keeps only \SeqSfiveLastRetain\%
-retain accuracy on the five remaining classes. In the simulated Poisson workload (\WlSeeds{} seeds, measured per-request costs, requests processed on arrival),
-S3 has the lowest mean compliance latency at 1 request/h (\WlThreeLowImmMean\,s vs.\ \WlZeroLowImmMean\,s for S0) but
-a higher 95th percentile (\WlThreeLowImmPtile\,s vs.\ \WlZeroLowImmPtile\,s), and at 8 requests/h it stays below
-saturation (utilisation \WlThreeHighImmUtil{} vs.\ \WlZeroHighImmUtil{} for S0). Batching requests in 30-minute windows
-reverses the picture, since one S0 retrain serves any number of requests (8 requests/h: S0 \WlZeroHighWinMean\,s, S3
-\WlThreeHighWinMean\,s mean latency; S3's batch cost is modelled pessimistically, +\WlModelBias\%). Retrained after every request but stopped after \SeqBudgetE{} epochs
-(Section~\ref{sec:res-stop}), the monolith serves the same five-request sequences in \SeqBudgetCum\,s at
-\SeqBudgetRetain\% mean retain accuracy against S3's \SeqBudgetSthreeCum\,s at \SeqBudgetSthreeRetain\% (more accurate in
-\SeqBudgetWins{} of \SeqBudgetPairs{} steps): slice reuse does not change the verdict.
+Measured sequences of five requests (three orders $\times$ three seeds, \SeqRuns{} runs, store holding only the
+original components) cost S3 \SeqSthreeCum\,s in total against \SeqSzeroCum\,s for five full retrains of S0 (modelled
+from its measured single retrains; \SeqSpeedup$\times$): rebuilt slices are reused by later requests. A monolith
+retrained after every request but stopped after \SeqBudgetE{} epochs serves the same sequences in \SeqBudgetCum\,s at
+\SeqBudgetRetain\% mean retain accuracy against S3's \SeqBudgetSthreeCum\,s at \SeqBudgetSthreeRetain\% (more
+accurate in \SeqBudgetWins{} of \SeqBudgetPairs{} steps): slice reuse does not change the verdict. S5 answers every
+request at no cost but keeps \SeqSfiveLastRetain\% on the five remaining classes. In a simulated Poisson workload
+(\WlSeeds{} seeds, measured per-request costs), S3 has the lowest mean compliance latency at 1 request/h
+(\WlThreeLowImmMean\,s vs.\ \WlZeroLowImmMean\,s for S0) but a higher 95th percentile (\WlThreeLowImmPtile\,s vs.\
+\WlZeroLowImmPtile\,s); batching requests in 30-minute windows favours S0, whose one retrain serves any number of
+requests (8 requests/h: \WlZeroHighWinMean\,s vs.\ \WlThreeHighWinMean\,s; S3 modelled pessimistically,
++\WlModelBias\%).
 
 \subsection{Requirement traceability}
 \input{tables/traceability}

@@ -1,6 +1,6 @@
 # Submission checklist (for the author) — IEEE SysCon 2027, academic track
 
-Draft written 28 Nov (Shift 4); re-check every item at the freeze (6 Dec 16:00). Claude does not submit; the author does.
+Draft written 28 Nov (Shift 4); re-check every item at the freeze (7 Dec 16:00; moved from 6 Dec by the author). Claude does not submit; the author does.
 
 ## Deadlines
 - [ ] Initial submission: **8 Dec 2026** on EDAS (https://edas.info/N35729). Notification 6 Jan 2027.

@@ -480,6 +480,84 @@ def residual_audit(macros):
         macros["OracleN"] = str(len(orc)); macros["OracleIdentical"] = str(sum(d["test_pred_identical"] for d in orc))
 
 
+def review2(macros):
+    """Stanford review 2 (ICML framing, 4 Dec): scale study (ResNet-20x4), rotation one-class per-class baseline,
+    adversarial pair-split placement, router calibration and the reference-model MIA. Every block is skipped while
+    its raw files are missing; pooled seeds are those complete for every system the block compares."""
+    raw = ROOT / "results" / "raw"
+    load = lambda pat: [json.loads(f.read_text()) for f in sorted(raw.glob(pat))]
+    seed_of = lambda d: int(d["exp_id"].rsplit("__s", 1)[1])
+    words = {1: "one seed", 2: "two seeds", 3: "three seeds"}
+    # --- scale study: S3 (ResNet-20x4 specialists, same gate) vs S0 (ResNet-20x4 monolith) + its stopped curve
+    s3 = {(seed_of(d), d["deleted"][0]): d for d in load("cifar10__S3cap875natw4__*__s*.json") if "deleted" in d}
+    s0 = {(seed_of(d), d["deleted"][0]): d for d in load("cifar10__S0w4__*__s*.json") if "deleted" in d}
+    seeds = sorted(sd for sd in {k[0] for k in s3} if all((sd, c) in s3 and (sd, c) in s0 for c in range(10)))
+    if seeds:
+        keys = [(sd, c) for sd in seeds for c in range(10)]
+        t3 = np.array([s3[k]["deletion"]["ttc_seconds"] for k in keys]); r3 = np.array([s3[k]["eval"]["gate"]["retain_acc"] for k in keys])
+        t0 = np.array([s0[k]["deletion"]["ttc_seconds"] for k in keys]); r0 = np.array([s0[k]["eval"]["gate"]["retain_acc"] for k in keys])
+        macros["ScaleSeedPhrase"] = words.get(len(seeds), f"{len(seeds)} seeds"); macros["ScalePairs"] = str(len(keys))
+        macros["ScaleSzeroRetain"] = fmt(r0.mean(), 1, True); macros["ScaleSzeroTTC"] = fmt(t0.mean(), 0)
+        macros["ScaleSthreeRetain"] = fmt(r3.mean(), 1, True); macros["ScaleSthreeTTC"] = fmt(t3.mean(), 0)
+        macros["ScaleSpeedup"] = fmt(t0.mean() / t3.mean(), 2); macros["ScaleGap"] = fmt(r0.mean() - r3.mean(), 1, True)
+        macros["ScaleSlower"] = str(int((t3 > t0).sum()))
+        b0 = load("cifar10__S0w4__*__del-none__s*.json")
+        if b0:
+            macros["ScaleParams"] = fmt(b0[0]["params"] / 1e6, 1)
+        # stopped S0: largest epoch E whose mean TTC (runs that reached E) fits within S3's mean TTC (as s0_budget)
+        P = pd.DataFrame([{"seed": k[0], "cls": k[1], "E": p["epochs"], "ttc": p["ttc_seconds"], "retain": p["retain_acc"]}
+                          for k in keys for p in s0[k]["budget_points"]])
+        curve = P.groupby("E").agg(ttc=("ttc", "mean"), n=("ttc", "size")).reset_index()
+        ok = curve[(curve.ttc <= t3.mean()) & (curve.n == len(keys))]
+        if len(ok):
+            E = int(ok.E.iloc[-1]); pe = P[P.E == E].set_index(["seed", "cls"])
+            rb = np.array([pe.retain[k] for k in keys])
+            macros["ScaleBudgetE"] = str(E); macros["ScaleBudgetTTC"] = fmt(pe.ttc.mean(), 0)
+            macros["ScaleBudgetRetain"] = fmt(rb.mean(), 1, True); macros["ScaleBudgetWins"] = str(int((rb > r3).sum()))
+    # --- rotation one-class per-class baseline (S5 rot) vs the ARCANE-objective reimplementation
+    for tag, cfg in (("Rot", "arcane_e50_m1_rot"), ("", "arcane_e50_m1")):
+        dels = [d for d in load(f"cifar10__S5__{cfg}__del-*__s*.json") if "deleted" in d]
+        bases = [b for b in load(f"cifar10__S5__{cfg}__del-none__s*.json") if "one_class_diagnostic" in b]
+        if tag and dels:
+            macros["SfiveRotRetain"] = fmt(np.mean([d["eval"]["arcane"]["retain_acc"] for d in dels]), 1, True)
+            macros["SfiveRotCalRetain"] = fmt(np.mean([d["eval"]["cal"]["retain_acc"] for d in dels]), 1, True)
+            macros["SfiveRotSeedPhrase"] = words.get(len({seed_of(d) for d in dels}), "")
+        if bases:
+            macros[f"Sfive{tag}OneClassAUC"] = fmt(np.mean([v["auc_own_vs_rest"] for b in bases
+                                                            for v in b["one_class_diagnostic"].values()]), 3)
+    # --- adversarial pair-split placement (each confusable pair split over the two shards)
+    ps = [d for d in load("cifar10__S3cap875natK2pai__*__s*.json") if "deleted" in d]
+    if ps:
+        sem = {(seed_of(d), d["deleted"][0]): d for d in load("cifar10__S3cap875nat__K2sem_cap875_natural__del-*__s*.json") if "deleted" in d}
+        macros["DsPairRetain"] = fmt(np.mean([d["eval"]["gate"]["retain_acc"] for d in ps]), 1, True)
+        macros["DsPairTTC"] = fmt(np.mean([d["deletion"]["ttc_seconds"] for d in ps]), 0)
+        macros["DsPairRouting"] = fmt(np.mean([d["eval"]["gate"]["routing_acc_retain"] for d in ps]), 1, True)
+        macros["DsSemRouting"] = fmt(np.mean([d["eval"]["gate"]["routing_acc_retain"] for d in sem.values()]), 1, True)
+        macros["DsPairSeedPhrase"] = words.get(len({seed_of(d) for d in ps}), "")
+    # --- router calibration (K=2 main, K=5): original system, mean over seeds
+    ax = load("cifar10__auditx__extra_v1__del-none__s*.json")
+    if ax:
+        for k, tag in (("K2", ""), ("K5", "Kfive")):
+            o = [d["gate_calibration"][k]["original"] for d in ax]
+            aft = [v for d in ax for v in d["gate_calibration"][k]["after"].values()]
+            macros[f"Gate{tag}RoutingAcc"] = fmt(np.mean([x["routing_acc"] for x in o]), 1, True)
+            macros[f"Gate{tag}ECE"] = fmt(np.mean([x["ece"] for x in o]), 3)
+            macros[f"Gate{tag}Conf"] = fmt(np.mean([x["mean_conf"] for x in o]), 1, True)
+            macros[f"Gate{tag}ECEAfterMax"] = fmt(max(x["ece"] for x in aft), 3)
+        macros["GateCalSeeds"] = str(len(ax))
+    # --- reference-model MIA (src.audit_lira)
+    f = raw / "cifar10__auditlira__ref_v1__del-none__s0.json"
+    if f.exists():
+        L = json.loads(f.read_text())["summary"]
+        for t, tag in (("S6", "Ssix"), ("oracle", "Oracle"), ("S3", "Sthree"), ("S4", "Sfour"), ("S0full", "Full")):
+            if t in L:
+                macros[f"RefMia{tag}"] = fmt(L[t]["auc_directed"], 3); macros[f"RefMia{tag}N"] = str(L[t]["n"])
+        for key, tag in (("S6-oracle", "Ssix"), ("S4-S3", "Gate")):
+            if key in L:
+                macros[f"RefMia{tag}Diff"] = fmt(L[key]["mean_diff"], 3); macros[f"RefMia{tag}Above"] = str(L[key]["n_above"])
+                macros[f"RefMia{tag}Pairs"] = str(L[key]["n"])
+
+
 def main():
     S.main()
     GEN.mkdir(parents=True, exist_ok=True); TAB.mkdir(parents=True, exist_ok=True)
@@ -562,6 +640,7 @@ def main():
     streams(macros, s0_ttc)
     mia_paired(macros)
     residual_audit(macros)
+    review2(macros)
     design_space(macros, s0_ttc)
     p1a(macros)
     exactness(macros)

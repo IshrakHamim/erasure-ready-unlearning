@@ -39,10 +39,9 @@ changes the placement plan; the system is rebuilt through the lineage-keyed stor
 lineage excludes $c$ is reused and every other one is retrained without $c$.}\label{fig:arch}
 \end{figure}
 
-Figure~\ref{fig:arch} shows the components and their interfaces. The design keeps the three ideas of our original
-system~\cite{mahi2026sisa}---class-aware sequential slicing, replay, and a gating router---and adds the two
-components that make deletions verifiable: a metadata registry that records the lineage of every trained component,
-and a content-addressed store keyed by that lineage.
+Figure~\ref{fig:arch} shows the components. The design keeps the three ideas of our original
+system~\cite{mahi2026sisa} (class-aware sequential slicing, replay, a gating router) and adds the two that make
+deletions verifiable: a registry of every trained component's lineage and a content-addressed store keyed by it.
 
 \begin{figure}[t]
 \centering
@@ -88,20 +87,17 @@ The placement policy maps classes to $K$ shards and orders the classes inside ea
 Shard $s$ with class order $(c_1,\dots,c_{n_s})$ produces a chain of specialist checkpoints
 $\theta_{s,j}=F(\theta_{s,j-1}; D_{c_j}, B_{c_1..c_{j-1}})$, where $B$ are replay samples of the earlier classes.
 A request for $c_j$ invalidates $\theta_{s,j},\dots,\theta_{s,n_s}$ and nothing else. Three policies span the design
-space (Fig.~\ref{fig:placement}): \emph{random} placement (SISA~\cite{bourtoule2021sisa}: every shard holds every class, so a class request
-invalidates every shard), \emph{class-aware} placement (ours: one shard per group of classes), and \emph{per-class}
-placement (ARCANE~\cite{yan2022arcane}: one model per class, so a request only drops a model). Inside class-aware
-placement, two decisions matter. \emph{Grouping}: classes are grouped by WordNet similarity of their names, which
+space (Fig.~\ref{fig:placement}): \emph{random} (SISA), \emph{class-aware} (ours: one shard per group of classes) and
+\emph{per-class} (ARCANE). Inside class-aware placement, two decisions matter. \emph{Grouping}: classes are grouped by WordNet similarity of their names, which
 uses no image data and makes the router's task easier (vehicles vs.\ animals for $K=2$). \emph{Order}: a request
 costs the retraining of all slices after the deleted class, so classes that are more likely to be deleted are placed
 last when a request distribution is known (the slice analogue of ARCANE's erasure-probability sorting).
 
 \subsection{Replay buffers}
-Class-disjoint slices cause catastrophic forgetting: a specialist trained on slice $j$ sees only $c_j$ unless earlier
-classes are replayed. Each batch therefore mixes new-class samples with a class-balanced draw from per-class buffers
-of earlier classes; the replay share grows as $j/(j+1)$ up to a cap $\rho_{\max}$ (the replay cap: 0.875 by default; 0.5 and 0.3 in Section~\ref{sec:res-tradeoff}). The cap is the main cost knob:
+Class-disjoint slices cause catastrophic forgetting unless earlier classes are replayed. Each batch therefore mixes new-class samples with a class-balanced draw from per-class buffers
+of earlier classes; the replay share grows as $j/(j+1)$ up to a cap $\rho_{\max}$ (0.875 by default). The cap is the main cost knob:
 replay samples are processed again in every later slice, so a higher cap improves accuracy and makes deletions of
-early classes expensive (Section~\ref{sec:res-tradeoff}). Buffers are drawn per class with a seed derived from the
+early classes expensive. Buffers are drawn per class with a seed derived from the
 class alone, so removing a class removes its buffer and changes nothing else.
 
 \subsection{Lineage-keyed component store}
@@ -119,14 +115,12 @@ identical. This turns exactness from a claim into a testable property (Section~\
 The gate is a small CNN (77.5\,k parameters, a quarter of one specialist) that maps an image to one of $K$ shards; only
 the chosen specialist is evaluated, and the prediction is its arg-max over the classes it owns. Because the gate is
 trained on all remaining classes, its lineage contains every class: \emph{it must be retrained on every deletion},
-or the system is only ``exact except the gate''. The cheaper alternative is an untrained router that evaluates every
-specialist and picks the most confident one (max-softmax, Eq.~3 of~\cite{mahi2026sisa}); it needs no retraining but evaluates
-$K$ models per query.
+or the system is only ``exact except the gate''. An untrained max-softmax router (Eq.~3 of~\cite{mahi2026sisa}) needs no retraining but
+evaluates all $K$ specialists per query.
 
 \subsection{Deletion controller}
-On $\mathrm{del}(c)$ the controller (1) records the request and removes $c$ from the plan in the registry; (2)
-rebuilds the specialists through the store (reusing every component whose lineage excludes $c$); (3) retrains the
-gate on the remaining plan; (4) runs the verifier: lineage audit of every deployed component and the forget/retain
-checks; (5) swaps the new components into serving. Time-to-compliance (TTC) is measured from (1) to (5). While (2)--(3)
+On $\mathrm{del}(c)$ the controller (1) removes $c$ from the plan in the registry; (2) rebuilds the specialists
+through the store; (3) retrains the gate; (4) runs the verifier (lineage audit, forget/retain checks); (5) swaps the
+new components into serving. Time-to-compliance (TTC) is measured from (1) to (5). While (2)--(3)
 run, only the shards that never held $c$ can serve compliantly: \AvailClasses{} of the 9 remaining classes
 (\AvailAccAvailMin--\AvailAccAvailMax\% accuracy on them, \AvailAccAllMin--\AvailAccAllMax\% over all remaining classes; seed 0).

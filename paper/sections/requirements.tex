@@ -2,18 +2,18 @@
 
 \subsection{Stakeholders and request model}
 We consider an image-classification service trained on a labelled corpus $D=\bigcup_{c\in\mathcal{C}} D_c$.
-Three stakeholders constrain it. \emph{Data subjects and regulators} require that a deletion request is honoured
-completely, in the spirit of the GDPR's right to erasure (Art.~17). The \emph{service owner} cares about accuracy on
-what remains, compute and storage cost, and how long the service is out of compliance. \emph{Clients} care about
-inference latency and availability. A \emph{class-deletion request} $\mathrm{del}(c)$ asks that every sample of class $c$
+\emph{Data subjects and regulators} require that a deletion request is honoured
+completely (GDPR Art.~17); the \emph{service owner} cares about accuracy on what remains, compute, storage and time out
+of compliance; \emph{clients} care about inference latency and availability. A \emph{class-deletion request} $\mathrm{del}(c)$ asks that every sample of class $c$
 be forgotten, for example because a data provider withdraws a whole category or a label turns out to be unlawful.
 Requests arrive one at a time, either as a short sequence or as a stream. The class taxonomy (the class
 \emph{names}) is known before training; the image data of a class is never used to decide where it is placed.
 
 \subsection{Requirements}
-Table~\ref{tab:req} lists the requirements with their verification methods. The thresholds were fixed before
-any experiment of the main study was run and are stated relative to S0, the monolithic model retrained from scratch
-without $c$ (the gold standard).
+Table~\ref{tab:req} lists the requirements with their verification methods. The thresholds and
+verification methods were committed to the repository on 25 Nov 2026, after the training recipe and its stopping rule
+were fixed in code and before any experiment of the main study was run; they are stated relative to S0, the monolithic
+model retrained from scratch without $c$ (the gold standard). Later additions are labelled post hoc.
 
 \begin{table}[t]
 \centering
@@ -38,10 +38,8 @@ ID & Requirement and threshold & Verification \\
 A deployed system is \emph{exact} for $\mathrm{del}(c)$ if (i) every trained component that is deployed after the
 request (models, router, aggregator, any learned selection step) has a training-data lineage that excludes $D_c$, and
 (ii) the deletion procedure computes the same function of $D\setminus D_c$ that a from-scratch build would compute.
-Condition (i) is a property of the architecture and is checked by auditing the metadata registry. Condition (ii) is
-a property of the implementation: on deterministic kernels it can be tested as bitwise equality; on a
-non-deterministic accelerator it is tested statistically, by requiring that the unlearned system is no further from a
-scratch build than two scratch builds are from each other. A system that fails (i) for some component $X$ is reported
-as ``exact except $X$'', i.e.\ approximate. This definition follows the argument that unlearning can only be audited
-at the level of the training procedure, not from the final model's behaviour~\cite{thudi2022auditable}; our
-reproduction confirms it empirically (Section~\ref{sec:res-gate}).
+Condition (i), a property of the architecture, is checked by auditing the metadata registry. Condition (ii), a
+property of the implementation, is tested as bitwise equality on deterministic kernels and, on a non-deterministic
+accelerator, by requiring that the unlearned system is no further from a scratch build than two scratch builds are
+from each other. A system that fails (i) for a component $X$ is ``exact except $X$'', i.e.\ approximate. This follows
+the argument that unlearning can only be audited through the training procedure~\cite{thudi2022auditable}.

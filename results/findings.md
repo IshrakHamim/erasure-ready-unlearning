@@ -459,3 +459,11 @@ F58. **Exact systems: the audit adds nothing; stale router: it barely sees it.**
 build's bitwise in 14/14 requests (all metrics identical). Stale gate (S4) vs retrained gate: embedding MIA 0.514 vs
 0.499 (23/30), relearning at k = 10 0.1 vs 0.2% (no gain), k = 100 +4.5 points (20/30). Representation probes give at
 most a weak signal for the stale router; the lineage audit flags it with certainty. Supports the V&V lesson (F3).
+F59. **Reference-model MIA (offline LiRA-style, review 2): S6 leaks, S3 cannot, stale router faintly.** (src/audit_lira.py,
+results/reference_mia.md; existing per-image max-probabilities, 30 requests, 3 seeds.) Each image's logit-confidence
+is calibrated against models trained without c at the other two seeds (S0 retrains for monolithic targets, S3 after
+the same deletion for S3/S4); sign learned on those seeds. Directed AUC: oracle 0.490, S6 0.541 (above oracle 30/30,
++0.051), S3 0.489, S4 0.495 (above S3 26/30, +0.007). Per-image calibration does not strengthen the attack on S6
+(undirected 0.459 vs global 0.461): its signal is a class-level confidence shift (members LESS confident), not
+per-image difficulty. The stale router is now visible to a black-box calibrated attack, but at +0.007 AUC; F58's
+"barely sees it" holds, the paper's "invisible to every behavioural check" was softened to "no accuracy or routing check".

@@ -55,3 +55,10 @@ Our relearning test is few-shot (k labelled images of the class), not SFRA's sou
 
 4 Dec: KNOT (su2023knot) no longer cited (cut for space; kept in refs.bib). 33 of 34 entries cited. IEEEtran BST control
 entry (not a reference) added at the top of refs.bib: references with more than six authors show "et al." (4 refs).
+
+## Added 4 Dec 2026 (Stanford review 2, ICML framing) — verified by web search the same day
+- quan2025purge — "Efficient Verified Unlearning for Distillation" (PURGE), Quan, Li, Montana; NeurIPS 2025 poster 116015; arXiv:2503.22539 (arXiv title "Efficient Verified Machine Unlearning For Distillation"). SISA for teacher-student ensembles with constituent mapping; exact guarantees inherited from SISA.
+- koloskova2025certified — "Certified Unlearning for Neural Networks", Koloskova, Allouah, Jha, Guerraoui, Koyejo; ICML 2025, PMLR 267 (proceedings.mlr.press/v267/koloskova25a); arXiv:2506.06985. Noisy fine-tuning on retain data, privacy amplification by iteration, non-convex.
+- carlini2022lira — "Membership Inference Attacks From First Principles", Carlini et al., IEEE S&P 2022, pp. 1897-1914 (LiRA; we use its offline variant with a global variance).
+- golan2018geometric — "Deep Anomaly Detection Using Geometric Transformations", Golan & El-Yaniv, NeurIPS 2018 (proceedings.neurips.cc hash 5e62d03a...).
+- hendrycks2019selfsup — "Using Self-Supervised Learning Can Improve Model Robustness and Uncertainty", Hendrycks, Mazeika, Kadavath, Song, NeurIPS 2019 (proceedings.neurips.cc hash a2b15837...).

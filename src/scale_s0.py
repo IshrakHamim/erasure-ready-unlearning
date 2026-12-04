@@ -65,6 +65,8 @@ def main():
         m, fit = train_mono(pool, keep, a.seed, r, log, hook=hook, width=a.width)
         ttc = fit["seconds"] - st["overhead"]
         sysm = Mono(m, keep)
+        torch.save({"state": {k: v.detach().cpu() for k, v in m.state_dict().items()}, "order": list(m.head.order),
+                    "seed": a.seed, "width": a.width}, ck.parent / f"oracle_del{c}.pt")  # exact reference for a scale audit
         C.write_result(eid, {"recipe": r.__dict__, "width": a.width, "deleted": [c],
                              "deletion": {**fit, "ttc_seconds": ttc, "hook_seconds": st["overhead"]},
                              "eval": evaluate(sysm, pool, deleted=[c]), "mia_scores": mia_scores(sysm, pool, c),
