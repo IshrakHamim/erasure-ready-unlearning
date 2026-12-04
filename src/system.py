@@ -433,6 +433,10 @@ class ErasureSystem:
                 rep["specialist_steps"] += st["steps"]; rep["specialist_seconds"] += st["seconds"]
                 rep["slices"].append({k: st[k] for k in ("shard", "lineage", "epochs", "seconds", "samples", "best_val_acc")})
                 self.log(f"  shard {s} slice {lin} trained: {st['epochs']} ep, val {st['best_val_acc']:.4f}, {st['seconds']:.1f}s")
+                if not getattr(self, "_timed", False) and C.COOLDOWN_FILE.exists():
+                    # thermal rest between slices of an UNTIMED build (original system); never inside a deletion.
+                    # The component is already in the store; the rest is excluded from wall_seconds below.
+                    tr = time.perf_counter(); C.cooldown_wait(); rep["rest_seconds"] = rep.get("rest_seconds", 0.0) + time.perf_counter() - tr
             self.specialists.append(model.eval())
         gate_lin = lineage_key("gate", self.cfg.seed, self.plan())
         if self.gate is not None and not self.cfg.retrain_gate and reuse_gate_if_not_retrain:
@@ -452,7 +456,7 @@ class ErasureSystem:
                 rep.update({"gate_trained": True, "gate_seconds": st["seconds"], "gate_samples": st["samples"],
                             "gate_epochs": st["epochs"], "gate_val_acc": st["best_val_acc"]})
                 self.log(f"  gate trained: {st['epochs']} ep, routing val {st['best_val_acc']:.4f}, {st['seconds']:.1f}s")
-        C.sync(); rep["wall_seconds"] = time.perf_counter() - t0
+        C.sync(); rep["wall_seconds"] = time.perf_counter() - t0 - rep.get("rest_seconds", 0.0)
         self.registry = {"plan": self.plan(), "deleted": list(self.deleted),
                          "components": {**{f"specialist_{s}": sorted(m.head.order) for s, m in enumerate(self.specialists)},
                                         "gate": list(self.gate_lineage)}}
@@ -462,7 +466,11 @@ class ErasureSystem:
         """Deletion controller: request -> registry update -> rebuild through the store (TTC measured end to end)."""
         t0 = time.perf_counter()
         self.deleted = sorted(set(self.deleted) | set(int(c) for c in classes))
-        rep = self.build()
+        self._timed = True  # no thermal rest inside a timed deletion
+        try:
+            rep = self.build()
+        finally:
+            self._timed = False
         rep["ttc_seconds"] = time.perf_counter() - t0
         return rep
 

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.ishrak.cooldown</string>
+  <key>ProgramArguments</key>
+  <array>
+    
+    <string>/bin/bash</string><string>/Users/ishrak/Thesis_rebuild/unlearning-revision/scripts/cooldown.sh</string>
+  </array>
+  <key>EnvironmentVariables</key><dict><key>LONG_ANCHOR</key><string>1796400352</string></dict>
+  <key>WorkingDirectory</key><string>/Users/ishrak/Thesis_rebuild/unlearning-revision</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><false/>
+  <key>StandardOutPath</key><string>/Users/ishrak/Thesis_rebuild/unlearning-revision/logs/cooldown.log</string>
+  <key>StandardErrorPath</key><string>/Users/ishrak/Thesis_rebuild/unlearning-revision/logs/cooldown.log</string>
+</dict>
+</plist>

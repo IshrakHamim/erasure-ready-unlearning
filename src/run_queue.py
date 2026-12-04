@@ -31,7 +31,7 @@ def other_job_running():
 
 
 def ensure_cooldown_watcher():
-    """Thermal duty cycle (scripts/cooldown.sh: 30-min rest after every 8 h of work). One watcher per shift."""
+    """Thermal duty cycle (scripts/cooldown.sh: 5-min rest about hourly, 30 min every 8 h). One watcher per shift."""
     rows = _sp.run(["ps", "-eo", "command="], capture_output=True, text=True).stdout
     if "scripts/cooldown.sh" not in rows and not PAUSE_FILE.exists():
         log = open(ROOT / "logs" / "cooldown.log", "a")
