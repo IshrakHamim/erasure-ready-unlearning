@@ -480,3 +480,9 @@ own-vs-rest 0.869 (ARCANE objective 0.551); S5-rot retain 69.6% (70.2% calibrate
 F62. **Router calibration (3 seeds, original systems, CPU).** K=2 gate routing 94.1%, ECE 0.060, mean confidence
 88.2% (under-confident: label smoothing 0.15); retrained gates after deletion ECE <= 0.068. K=5 81.1%, ECE 0.076.
 Routing errors, not miscalibration, bound S3's accuracy.
+F63. **Scale study, seed 0 (ResNet-20x4, 4.3 M params, post hoc, review 2): the early-stopping verdict holds and does
+not shrink.** S3w4 1157 s at 88.3% vs S0w4 full retrain 1993 s at 93.5% (1.72x; S3 slower on 3/10; ResNet-20: 1.66x).
+S0w4 stopped after 31 epochs (1131 s <= S3's mean TTC) keeps 92.9%, more accurate in 10/10; gap 4.6 points vs 2.8 at
+ResNet-20. Width widens the monolith's accuracy lead. Timing note: the class-3 retrain ran at 46.7 s/epoch (others
+34.3-34.6; thermal or background load; not a queue overlap) -> its S0 TTC is inflated, which favours S3, so the
+verdict is conservative. Seeds 1-2 queued (~05:00 6 Dec).

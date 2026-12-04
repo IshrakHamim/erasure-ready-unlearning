@@ -11,7 +11,7 @@ a from-scratch build (on deterministic CPU kernels at reduced scale; observed on
 Class-aware placement answers requests faster than retraining (\SthreeSpeedup$\times$ at \SthreeRetain\% to
 \DsKfiveSpeedup$\times$ at \DsKfiveRetain\% retain accuracy, vs.\ \SzeroRetain\%), but a monolithic retrain stopped at
 the same time budget is at least as accurate except under the tightest deadline (\TightFracSzero\% of a full
-retrain): placement trades accuracy for time at about the rate of early stopping, and on the 20 superclasses of
+retrain), also with a four times wider backbone: placement trades accuracy for time at about the rate of early stopping, and on the 20 superclasses of
 CIFAR-100 it is no faster than a full retrain. Random placement saves nothing on class requests; fine-tuning is fast
 and accurate but fails a lineage audit, and ten labelled images recover \RelearnTenSsix\% of the deleted class from
 its features (\RelearnTenOracle\% after a true retrain). Three evaluation pitfalls changed our conclusions: per-slice

@@ -12,7 +12,7 @@ superclasses); add shards rather than slices. Random placement never saves on cl
 placement, retrain the router on every request: no accuracy or routing check reveals a stale one.
 
 \emph{Threats to validity.} Our data are small images (CIFAR-10 and the 20 CIFAR-100 superclasses) with ResNet-20
-and a four times wider check (Section~\ref{sec:res-robust}); larger backbones, higher resolutions and other domains are
+and a four times wider check that confirms the verdict (Section~\ref{sec:res-robust}); larger backbones, higher resolutions and other domains are
 untested, and with more classes per shard, slice chains and replay grow, as the 20-class run shows. All timings come
 from one laptop GPU (Apple M5 Pro, PyTorch MPS), so we also report training FLOPs; parallel training of shards is
 analysed, not measured. GPU bitwise equality (three seeds, one software stack) relied on observed determinism;

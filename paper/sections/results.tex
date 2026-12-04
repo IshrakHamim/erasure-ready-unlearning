@@ -124,17 +124,17 @@ the monolith needs \CcBudgetTTC\,s and keeps \CcBudgetRetain\% (more accurate in
 parameters; same gate and recipe; \ScaleSeedPhrase, \ScalePairs{} requests), S3 answers in \ScaleSthreeTTC\,s against
 \ScaleSzeroTTC\,s for a full retrain (\ScaleSpeedup$\times$; slower on \ScaleSlower) at \ScaleSthreeRetain\% vs.\
 \ScaleSzeroRetain\%, and the monolith stopped after \ScaleBudgetE{} epochs (\ScaleBudgetTTC\,s) keeps
-\ScaleBudgetRetain\% (more accurate in \ScaleBudgetWins{} of \ScalePairs).
+\ScaleBudgetRetain\% (more accurate in \ScaleBudgetWins{} of \ScalePairs). The verdict holds at 16$\times$ the
+parameters: the stopped monolith leads by \ScaleBudgetGap{} points (\BudgetHighGap{} with ResNet-20).
 \emph{Grouping.} Splitting each confusable pair (airplane/ship, automobile/truck, bird/frog, cat/dog, deer/horse)
 over the two shards, an adversarial grouping fixed from names, lowers routing accuracy from \DsSemRouting\% to
 \DsPairRouting\% and retain accuracy from \DsSemRetain\% to \DsPairRetain\% (lower in \DsPairBelow{} of
-\DsPairPairs{} requests; \DsPairSeedPhrase): the grouping is a first-order accuracy knob, and placing confusable
-classes in one shard is what makes the gate's job easy.
+\DsPairPairs{} requests; \DsPairSeedPhrase): grouping confusable classes together is what makes routing easy.
 \emph{Per-class learner.} Replacing ARCANE's objective by rotation prediction~\cite{golan2018geometric,hendrycks2019selfsup},
 a one-class learner without a collapsed solution, raises the own-class AUC of the per-class models from
 \SfiveOneClassAUC{} to \SfiveRotOneClassAUC{} and retain accuracy to \SfiveRotRetain\% (\SfiveRotCalRetain\%
-calibrated; \SfiveRotSeedPhrase): the collapse explained most of S5's failure, but a per-class design that sees no
-negatives still trails S3 by \SfiveRotGap{} points, the price of never comparing classes during training.
+calibrated; \SfiveRotSeedPhrase): the collapse explained most of S5's failure, but learning without negatives
+still costs \SfiveRotGap{} points against S3.
 \emph{Router.} The gate routes \GateRoutingAcc\% of test images correctly (\GateKfiveRoutingAcc\% with $K=5$) at ECE
 \GateECE{} (\GateKfiveECE{} with $K=5$; under-confident from label smoothing; retrained gates at most
 \GateECEAfterMax): its errors, not miscalibration, bound S3's accuracy.

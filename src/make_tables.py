@@ -514,6 +514,7 @@ def review2(macros):
             rb = np.array([pe.retain[k] for k in keys])
             macros["ScaleBudgetE"] = str(E); macros["ScaleBudgetTTC"] = fmt(pe.ttc.mean(), 0)
             macros["ScaleBudgetRetain"] = fmt(rb.mean(), 1, True); macros["ScaleBudgetWins"] = str(int((rb > r3).sum()))
+            macros["ScaleBudgetGap"] = fmt((rb - r3).mean(), 1, True)
     # --- rotation one-class per-class baseline (S5 rot) vs the ARCANE-objective reimplementation
     for tag, cfg in (("Rot", "arcane_e50_m1_rot"), ("", "arcane_e50_m1")):
         dels = [d for d in load(f"cifar10__S5__{cfg}__del-*__s*.json") if "deleted" in d]

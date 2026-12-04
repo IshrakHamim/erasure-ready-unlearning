@@ -18,11 +18,6 @@
 % Numbers in the text come from generated/macros.tex (written by src/make_tables.py from results/raw/).
 \InputIfFileExists{generated/macros.tex}{}{}
 \providecommand{\num}[1]{\textcolor{red}{[#1]}}
-% Review-2 results pending in the GPU queue (4-6 Dec): red placeholders until src/make_tables.py defines them.
-\newcommand{\pend}[1]{\providecommand{#1}{\num{00.0}}}
-\pend{\ScaleParams}\pend{\ScaleSeedPhrase}\pend{\ScalePairs}\pend{\ScaleSthreeTTC}\pend{\ScaleSzeroTTC}
-\pend{\ScaleSpeedup}\pend{\ScaleSlower}\pend{\ScaleSthreeRetain}\pend{\ScaleSzeroRetain}\pend{\ScaleBudgetE}
-\pend{\ScaleBudgetTTC}\pend{\ScaleBudgetRetain}\pend{\ScaleBudgetWins}
 
 \begin{document}
 \bstctlcite{IEEEexample:BSTcontrol}% references with more than six authors: first author et al. (IEEE style)
