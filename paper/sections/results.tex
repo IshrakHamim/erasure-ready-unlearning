@@ -51,7 +51,8 @@ The residual audit (\AuditN{} requests) shows what S6's zero forget accuracy hid
 \RelearnTenSsix\% of the deleted class from its features, against \RelearnTenOracle\% for the retrained S0 (higher in
 \RelearnTenSsixAbove{} of \AuditN; \RelearnTenFull\% before unlearning), and an embedding attack separates members
 (AUC \EmbMiaSsix{} vs.\ \EmbMiaOracle), as does the reference-model attack (\RefMiaSsix{} vs.\ \RefMiaOracle{}
-for the retrained S0, higher in \RefMiaSsixAbove{} of \RefMiaSsixPairs). S3's features and outputs equal its scratch
+for the retrained S0, higher in \RefMiaSsixAbove{} of \RefMiaSsixPairs; \RefMiaFull{} for the model that was never
+unlearned). S3's features and outputs equal its scratch
 build's bit for bit (\AuditScratchIdentical/\AuditScratchPairs), so no attack, however strong, can tell them apart.
 The stale router leaves only a faint trace: gate embedding AUC \EmbMiaGateStale{} vs.\ \EmbMiaGateNew, no relearning
 gain at $k=10$, and a reference-attack AUC \RefMiaGateDiff{} above S3's in \RefMiaGateAbove{} of \RefMiaGatePairs{}
@@ -126,13 +127,17 @@ parameters; same gate and recipe; \ScaleSeedPhrase, \ScalePairs{} requests), S3 
 \ScaleBudgetRetain\% (more accurate in \ScaleBudgetWins{} of \ScalePairs).
 \emph{Grouping.} Splitting each confusable pair (airplane/ship, automobile/truck, bird/frog, cat/dog, deer/horse)
 over the two shards, an adversarial grouping fixed from names, lowers routing accuracy from \DsSemRouting\% to
-\DsPairRouting\% and retain accuracy to \DsPairRetain\% (\DsPairTTC\,s; \DsPairSeedPhrase).
+\DsPairRouting\% and retain accuracy from \DsSemRetain\% to \DsPairRetain\% (lower in \DsPairBelow{} of
+\DsPairPairs{} requests; \DsPairSeedPhrase): the grouping is a first-order accuracy knob, and placing confusable
+classes in one shard is what makes the gate's job easy.
 \emph{Per-class learner.} Replacing ARCANE's objective by rotation prediction~\cite{golan2018geometric,hendrycks2019selfsup},
 a one-class learner without a collapsed solution, raises the own-class AUC of the per-class models from
 \SfiveOneClassAUC{} to \SfiveRotOneClassAUC{} and retain accuracy to \SfiveRotRetain\% (\SfiveRotCalRetain\%
-calibrated; \SfiveRotSeedPhrase).
+calibrated; \SfiveRotSeedPhrase): the collapse explained most of S5's failure, but a per-class design that sees no
+negatives still trails S3 by \SfiveRotGap{} points, the price of never comparing classes during training.
 \emph{Router.} The gate routes \GateRoutingAcc\% of test images correctly (\GateKfiveRoutingAcc\% with $K=5$) at ECE
-\GateECE{} (under-confident from label smoothing; retrained gates at most \GateECEAfterMax).
+\GateECE{} (\GateKfiveECE{} with $K=5$; under-confident from label smoothing; retrained gates at most
+\GateECEAfterMax): its errors, not miscalibration, bound S3's accuracy.
 
 \subsection{Request streams}\label{sec:res-streams}
 Measured sequences of five requests (three orders $\times$ three seeds, \SeqRuns{} runs, store holding only the

@@ -467,3 +467,16 @@ the same deletion for S3/S4); sign learned on those seeds. Directed AUC: oracle 
 (undirected 0.459 vs global 0.461): its signal is a class-level confidence shift (members LESS confident), not
 per-image difficulty. The stale router is now visible to a black-box calibrated attack, but at +0.007 AUC; F58's
 "barely sees it" holds, the paper's "invisible to every behavioural check" was softened to "no accuracy or routing check".
+F59b. **LiRA positive control: the never-unlearned model.** Same attack on S0 trained on all classes (auditx
+s0full_mia_scores): directed AUC 0.535 (above oracle 27/30, +0.046). The attack has power, and S6 (0.541) is as
+detectable as a model that never forgot c.
+F60. **Adversarial pair-split grouping costs ~11 points (seed 0, post hoc, review 2).** Plan [[0..4],[5..9]] splits
+airplane|ship, automobile|truck, bird|frog, cat|dog, deer|horse. Retain 75.4% vs semantic S3 86.0% at the same seed
+(lower in 10/10), routing 79.4% vs 94.2%, TTC 273 vs 337 s. Balanced grouping (80.2%) sits between. Grouping is a
+first-order accuracy knob; putting confusable classes together is what makes the gate's job easy. Seeds 1-2 queued.
+F61. **Rotation-prediction per-class learner fixes the collapse, not the gap (seed 0, post hoc).** One-class AUC
+own-vs-rest 0.869 (ARCANE objective 0.551); S5-rot retain 69.6% (70.2% calibrated) vs S5 14.0% and S3 86.0%
+(gap 16.4 points, paired). Per-class with positives only stays exact at zero TTC but pays ~16 points. Seeds 1-2 queued.
+F62. **Router calibration (3 seeds, original systems, CPU).** K=2 gate routing 94.1%, ECE 0.060, mean confidence
+88.2% (under-confident: label smoothing 0.15); retrained gates after deletion ECE <= 0.068. K=5 81.1%, ECE 0.076.
+Routing errors, not miscalibration, bound S3's accuracy.

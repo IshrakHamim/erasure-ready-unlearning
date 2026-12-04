@@ -522,6 +522,8 @@ def review2(macros):
             macros["SfiveRotRetain"] = fmt(np.mean([d["eval"]["arcane"]["retain_acc"] for d in dels]), 1, True)
             macros["SfiveRotCalRetain"] = fmt(np.mean([d["eval"]["cal"]["retain_acc"] for d in dels]), 1, True)
             macros["SfiveRotSeedPhrase"] = words.get(len({seed_of(d) for d in dels}), "")
+            s3m = {(seed_of(d), d["deleted"][0]): d["eval"]["gate"]["retain_acc"] for d in load("cifar10__S3cap875nat__K2sem_cap875_natural__del-*__s*.json") if "deleted" in d}
+            macros["SfiveRotGap"] = fmt(np.mean([s3m[(seed_of(d), d["deleted"][0])] - d["eval"]["arcane"]["retain_acc"] for d in dels]), 1, True)
         if bases:
             macros[f"Sfive{tag}OneClassAUC"] = fmt(np.mean([v["auc_own_vs_rest"] for b in bases
                                                             for v in b["one_class_diagnostic"].values()]), 3)
@@ -532,7 +534,13 @@ def review2(macros):
         macros["DsPairRetain"] = fmt(np.mean([d["eval"]["gate"]["retain_acc"] for d in ps]), 1, True)
         macros["DsPairTTC"] = fmt(np.mean([d["deletion"]["ttc_seconds"] for d in ps]), 0)
         macros["DsPairRouting"] = fmt(np.mean([d["eval"]["gate"]["routing_acc_retain"] for d in ps]), 1, True)
-        macros["DsSemRouting"] = fmt(np.mean([d["eval"]["gate"]["routing_acc_retain"] for d in sem.values()]), 1, True)
+        same = [sem[(seed_of(d), d["deleted"][0])] for d in ps]  # semantic S3, same seed and class (paired)
+        macros["DsSemRouting"] = fmt(np.mean([d["eval"]["gate"]["routing_acc_retain"] for d in same]), 1, True)
+        macros["DsSemRetain"] = fmt(np.mean([d["eval"]["gate"]["retain_acc"] for d in same]), 1, True)
+        macros["DsSemTTC"] = fmt(np.mean([d["deletion"]["ttc_seconds"] for d in same]), 0)
+        diff = [a["eval"]["gate"]["retain_acc"] - b["eval"]["gate"]["retain_acc"] for a, b in zip(ps, same)]
+        macros["DsPairGap"] = fmt(-np.mean(diff), 1, True); macros["DsPairBelow"] = str(sum(x < 0 for x in diff))
+        macros["DsPairPairs"] = str(len(ps))
         macros["DsPairSeedPhrase"] = words.get(len({seed_of(d) for d in ps}), "")
     # --- router calibration (K=2 main, K=5): original system, mean over seeds
     ax = load("cifar10__auditx__extra_v1__del-none__s*.json")
