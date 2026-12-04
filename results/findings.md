@@ -486,3 +486,6 @@ S0w4 stopped after 31 epochs (1131 s <= S3's mean TTC) keeps 92.9%, more accurat
 ResNet-20. Width widens the monolith's accuracy lead. Timing note: the class-3 retrain ran at 46.7 s/epoch (others
 34.3-34.6; thermal or background load; not a queue overlap) -> its S0 TTC is inflated, which favours S3, so the
 verdict is conservative. Seeds 1-2 queued (~05:00 6 Dec).
+F60/F61 update (5 Dec 05:30, three seeds): pair-split retain 75.6% vs semantic 86.0% (lower in 30/30, gap 10.4),
+routing 79.7% vs 94.2%, TTC 280 vs 326 s. S5-rot retain 69.2% (70.6% calibrated), 16.8 points below S3 (paired),
+one-class AUC 0.869 vs 0.551. Verdicts unchanged.
