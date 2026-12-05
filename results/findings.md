@@ -489,3 +489,5 @@ verdict is conservative. Seeds 1-2 queued (~05:00 6 Dec).
 F60/F61 update (5 Dec 05:30, three seeds): pair-split retain 75.6% vs semantic 86.0% (lower in 30/30, gap 10.4),
 routing 79.7% vs 94.2%, TTC 280 vs 326 s. S5-rot retain 69.2% (70.6% calibrated), 16.8 points below S3 (paired),
 one-class AUC 0.869 vs 0.551. Verdicts unchanged.
+F63 update (5 Dec 17:30, two seeds, 20 requests): S3w4 1117 s at 88.0% vs S0w4 1976 s at 93.4% (1.77x; S3 slower on
+5/20); stopped S0w4 (31 epochs, 1104 s) 92.7%, more accurate in 20/20, gap 4.6. Seed-1 epochs uniform (34.5-34.8 s).
