@@ -491,3 +491,7 @@ routing 79.7% vs 94.2%, TTC 280 vs 326 s. S5-rot retain 69.2% (70.6% calibrated)
 one-class AUC 0.869 vs 0.551. Verdicts unchanged.
 F63 update (5 Dec 17:30, two seeds, 20 requests): S3w4 1117 s at 88.0% vs S0w4 1976 s at 93.4% (1.77x; S3 slower on
 5/20); stopped S0w4 (31 epochs, 1104 s) 92.7%, more accurate in 20/20, gap 4.6. Seed-1 epochs uniform (34.5-34.8 s).
+F63 final (6 Dec 05:15, three seeds, 30 requests): S3w4 1106 s at 88.1% vs S0w4 1978 s at 93.4% (1.79x; 1.74x with the
+2 slow retrains [seed 0 class 3, seed 2 class 2; 46.7 / 50.4 s/epoch vs median ~34.5; no rest or queue overlap inside
+them, checked against the job logs] rescaled to the median epoch time; S3 slower on 6/30). Stopped S0w4 (30 epochs,
+1079 s) 92.6%, more accurate in 30/30; gap 4.5 points (2.8 at ResNet-20). Verdict holds at 16x parameters.

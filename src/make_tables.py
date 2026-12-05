@@ -501,6 +501,11 @@ def review2(macros):
         macros["ScaleSthreeRetain"] = fmt(r3.mean(), 1, True); macros["ScaleSthreeTTC"] = fmt(t3.mean(), 0)
         macros["ScaleSpeedup"] = fmt(t0.mean() / t3.mean(), 2); macros["ScaleGap"] = fmt(r0.mean() - r3.mean(), 1, True)
         macros["ScaleSlower"] = str(int((t3 > t0).sum()))
+        # retrains whose epochs ran > 15% slower than the median (thermal/background load; no queue overlap):
+        # rescale them to the median epoch time; this favours S3 less, so it is the conservative speed-up
+        ept = np.array([s0[k]["deletion"]["ttc_seconds"] / s0[k]["deletion"]["epochs"] for k in keys]); med = np.median(ept)
+        slow = ept > 1.15 * med; t0n = np.where(slow, t0 * med / ept, t0)
+        macros["ScaleSlowRuns"] = str(int(slow.sum())); macros["ScaleSpeedupNorm"] = fmt(t0n.mean() / t3.mean(), 2)
         b0 = load("cifar10__S0w4__*__del-none__s*.json")
         if b0:
             macros["ScaleParams"] = fmt(b0[0]["params"] / 1e6, 1)

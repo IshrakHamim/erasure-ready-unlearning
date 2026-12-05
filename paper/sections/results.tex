@@ -122,7 +122,7 @@ the monolith needs \CcBudgetTTC\,s and keeps \CcBudgetRetain\% (more accurate in
 \subsection{Robustness of the findings}\label{sec:res-robust}
 \emph{Larger backbone.} With specialists and monolith four times wider (ResNet-20$\times$4, \ScaleParams\,M
 parameters; same gate and recipe; \ScaleSeedPhrase, \ScalePairs{} requests), S3 answers in \ScaleSthreeTTC\,s against
-\ScaleSzeroTTC\,s for a full retrain (\ScaleSpeedup$\times$; slower on \ScaleSlower) at \ScaleSthreeRetain\% vs.\
+\ScaleSzeroTTC\,s for a full retrain (\ScaleSpeedup$\times$, or \ScaleSpeedupNorm$\times$ with \ScaleSlowRuns{} unusually slow retrains normalised; slower on \ScaleSlower) at \ScaleSthreeRetain\% vs.\
 \ScaleSzeroRetain\%, and the monolith stopped after \ScaleBudgetE{} epochs (\ScaleBudgetTTC\,s) keeps
 \ScaleBudgetRetain\% (more accurate in \ScaleBudgetWins{} of \ScalePairs). The verdict holds at 16$\times$ the
 parameters: the stopped monolith leads by \ScaleBudgetGap{} points (\BudgetHighGap{} with ResNet-20).
