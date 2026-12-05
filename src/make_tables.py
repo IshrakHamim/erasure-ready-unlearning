@@ -520,6 +520,17 @@ def review2(macros):
             macros["ScaleBudgetE"] = str(E); macros["ScaleBudgetTTC"] = fmt(pe.ttc.mean(), 0)
             macros["ScaleBudgetRetain"] = fmt(rb.mean(), 1, True); macros["ScaleBudgetWins"] = str(int((rb > r3).sum()))
             macros["ScaleBudgetGap"] = fmt((rb - r3).mean(), 1, True)
+    # --- residual audit at width 4 (src.audit_residual --width 4): does S6 keep the deleted class at 16x parameters?
+    RW = load("cifar10__audit__residual_w4_v1__*.json")
+    if RW:
+        rl = lambda d, s: d["systems"][s]["relearn"]["10"]["forget_acc"]
+        macros["ScaleAuditN"] = str(len(RW)); macros["ScaleAuditSeedPhrase"] = words.get(len({seed_of(d) for d in RW}), "")
+        for sname, tag in (("S0full", "Full"), ("oracle", "Oracle"), ("S6", "Ssix")):
+            macros[f"ScaleRelearnTen{tag}"] = fmt(np.mean([rl(d, sname) for d in RW]), 1, True)
+            macros[f"ScaleEmbMia{tag}"] = fmt(np.mean([d["systems"][sname]["mia"]["emb_lr"] for d in RW]), 3)
+        macros["ScaleRelearnTenSsixAbove"] = str(sum(rl(d, "S6") > rl(d, "oracle") for d in RW))
+        macros["ScaleSsixRetain"] = fmt(np.mean([d["systems"]["S6"]["test_acc_retain"] for d in RW]), 1, True)
+        macros["ScaleSsixTTC"] = fmt(np.mean([d["s6_ttc_seconds"] for d in RW]), 0)
     # --- rotation one-class per-class baseline (S5 rot) vs the ARCANE-objective reimplementation
     for tag, cfg in (("Rot", "arcane_e50_m1_rot"), ("", "arcane_e50_m1")):
         dels = [d for d in load(f"cifar10__S5__{cfg}__del-*__s*.json") if "deleted" in d]
