@@ -20,4 +20,8 @@ elsewhere the scratch-vs-scratch criterion applies. ARCANE was reimplemented wit
 collapsed despite a fixed centre, bias-free layers and no batch normalisation; the rotation variant bounds what a
 stronger one-class learner changes. Placement used class names; the balanced and
 pair-split groupings show the cost of a weaker taxonomy. Requests are class-level only; sample-level requests would
-retrain from the class's slice, which our cost model covers but we did not measure.
+retrain from the class's slice, which our cost model covers but we did not measure. The recipe and replay cap were
+chosen on runs that saw every class; a regulated deployment would fix them before training or record the search
+itself in the registry, so that a request also invalidates selections that used its class. The store grows by one
+checkpoint per slice (\StorePerSlice\,MB with ResNet-20, \StorePerSliceW\,MB at four times the width), i.e.\
+about \StoreHundred\,MB and \StoreHundredW\,GB for 100 classes; content addressing already shares common prefixes.

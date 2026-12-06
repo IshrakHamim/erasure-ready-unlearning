@@ -120,3 +120,25 @@ env ERASE_DATASET=cifar100c .venv/bin/python -m src.s0_budget --seed 2
 .venv/bin/python -m src.audit_oracle --seed 2
 .venv/bin/python -m src.audit_residual --seed 1
 .venv/bin/python -m src.audit_residual --seed 2
+.venv/bin/python -m src.run_s3 --seed 0 --width 4
+.venv/bin/python -m src.audit_extra --seed 0
+.venv/bin/python -m src.audit_extra --seed 1
+.venv/bin/python -m src.audit_extra --seed 2
+.venv/bin/python -m src.arcane --seed 0 --variant rot
+.venv/bin/python -m src.run_s3 --seed 0 --placement pairsplit
+.venv/bin/python -m src.scale_s0 --seed 0 --width 4 --classes 0,1,2,3,4
+.venv/bin/python -m src.scale_s0 --seed 0 --width 4 --classes 5,6,7,8,9
+.venv/bin/python -m src.arcane --seed 1 --variant rot
+.venv/bin/python -m src.arcane --seed 2 --variant rot
+.venv/bin/python -m src.run_s3 --seed 1 --placement pairsplit
+.venv/bin/python -m src.run_s3 --seed 2 --placement pairsplit
+.venv/bin/python -m src.run_s3 --seed 1 --width 4
+.venv/bin/python -m src.scale_s0 --seed 1 --width 4 --classes 0,1,2,3,4
+.venv/bin/python -m src.scale_s0 --seed 1 --width 4 --classes 5,6,7,8,9
+.venv/bin/python -m src.run_s3 --seed 2 --width 4
+.venv/bin/python -m src.scale_s0 --seed 2 --width 4 --classes 0,1,2,3,4
+.venv/bin/python -m src.scale_s0 --seed 2 --width 4 --classes 5,6,7,8,9
+.venv/bin/python -m src.audit_residual --seed 0 --width 4
+.venv/bin/python -m src.audit_residual --seed 1 --width 4
+.venv/bin/python -m src.audit_residual --seed 2 --width 4
+.venv/bin/python -m src.audit_residual --seed 0 --width 4 --classes all

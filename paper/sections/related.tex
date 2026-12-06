@@ -46,7 +46,10 @@ verifiable by a third party with cryptographic proofs of unlearning. Recent work
 evaluated: class-unlearning metrics can miss leakage through the remaining classes' outputs~\cite{ebrahimpour2026leakage},
 and concurrent work compares efficient unlearning with retraining stopped early, asking whether a saving only
 reflects a smaller training budget~\cite{ding2026ease}. Representation-level metrics~\cite{cosma2026ruler} and
-relearning audits~\cite{dehghani2026sfra} show that zero forget accuracy can hide a class that the features still encode. Our pitfalls concern the cost side: what counts as
+relearning audits~\cite{dehghani2026sfra} show that zero forget accuracy can hide a class that the features still encode;
+per-example attacks show that population-level membership tests overstate what approximate methods
+forget~\cite{hayes2024inexact}, and recent benchmarks compare many methods under one protocol~\cite{cadet2024deepunlearn}
+and call for larger datasets and modern backbones~\cite{kim2026truly}. Our pitfalls concern the cost side: what counts as
 the time of a request, and which retrain recipe is the baseline.
 
 \emph{Gap.} Prior designs are each evaluated under their own recipe and cost accounting; none compares the whole

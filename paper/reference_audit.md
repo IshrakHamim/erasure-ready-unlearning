@@ -62,3 +62,12 @@ entry (not a reference) added at the top of refs.bib: references with more than 
 - carlini2022lira — "Membership Inference Attacks From First Principles", Carlini et al., IEEE S&P 2022, pp. 1897-1914 (LiRA; we use its offline variant with a global variance).
 - golan2018geometric — "Deep Anomaly Detection Using Geometric Transformations", Golan & El-Yaniv, NeurIPS 2018 (proceedings.neurips.cc hash 5e62d03a...).
 - hendrycks2019selfsup — "Using Self-Supervised Learning Can Improve Model Robustness and Uncertainty", Hendrycks, Mazeika, Kadavath, Song, NeurIPS 2019 (proceedings.neurips.cc hash a2b15837...).
+
+## Added 7 Dec 2026 (Stanford review 3) — verified by web search the same day unless noted
+- hayes2024inexact — Hayes, Shumailov, Triantafillou, Khalifa, Papernot, arXiv:2403.01218 (per-example U-MIAs; venue not confirmed -> cited as arXiv).
+- cadet2024deepunlearn — Cadet, Borovykh, Malekzadeh, Ahmadi-Abhari, Haddadi, arXiv:2410.01276 (v2 title "...for Image Classification").
+- kim2026truly — Kim, Cha, Kim, "Are We Truly Forgetting?...", arXiv:2503.06991; accepted to Eng. Appl. of AI vol. 167 (2026), per arXiv journal-ref.
+- singh2022swag — SWAG, CVPR 2022 (torchvision weights IMAGENET1K_SWAG_LINEAR_V1 cite this paper); well-known, not re-searched.
+- dosovitskiy2021vit — ViT, ICLR 2021; well-known, not re-searched.
+- liu2020energy — energy-based OOD detection, NeurIPS 2020; well-known, not re-searched.
+- cosma2026ruler details re-read 7 Dec: Cosma & Finke, WIPE-OUT @ ECML PKDD 2026; M2/M4 definitions used in src/audit_ruler.py.

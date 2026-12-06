@@ -598,6 +598,14 @@ def review3(macros):
         macros["MacsRtwenty"] = fmt(m["resnet20x1"]["macs"] / 1e6, 0); macros["MacsRtwentyW"] = fmt(m["resnet20x4"]["macs"] / 1e6, 0)
         macros["MacsRighteen"] = fmt(m["resnet18_cifar"]["macs"] / 1e6, 0)
         macros["ParamsRighteen"] = fmt(m["resnet18_cifar"]["params"] / 1e6, 1)
+    # --- storage per slice checkpoint (measured store size / number of slices; projection for more classes)
+    for sid, cfg, t in (("S3cap875nat", "K2sem_cap875_natural", ""), ("S3cap875natw4", "K2sem_cap875_natural_w4", "W")):
+        f = raw / f"cifar10__{sid}__{cfg}__del-none__s0.json"
+        if f.exists():
+            d = json.loads(f.read_text())
+            per = d["store_mb"] / len(d["build"]["slices"])
+            macros[f"StoreMB{t}"] = fmt(d["store_mb"], 0); macros[f"StorePerSlice{t}"] = fmt(per, 1)
+            macros[f"StoreHundred{t}"] = fmt(100 * per / 1024, 1) if per * 100 > 1024 else fmt(100 * per, 0)
     # --- two stored slice orders (S3T-style): each request is served by the order in which c sits later
     nat = {(seed_of(d), d["deleted"][0]): d for d in load("cifar10__S3cap875nat__K2sem_cap875_natural__del-*__s*.json") if "deleted" in d}
     byd = {(seed_of(d), d["deleted"][0]): d for d in load("cifar10__S3cap875by___K2sem_cap875_by_deletion_likelihood__del-*__s*.json") if "deleted" in d}
@@ -627,6 +635,7 @@ def review3(macros):
             best = max(("msp", "cosine", "energy", "entropy"),
                        key=lambda mo: np.mean([r[mo]["retain_acc"] for d in R for c, r in d["requests"].items() if c != "none"]))
             macros[f"Route{kt}BestName"] = {"msp": "max-softmax", "cosine": "max-cosine", "energy": "energy", "entropy": "entropy"}[best]
+            macros[f"Route{kt}BestRetain"] = fmt(np.mean([r[best]["retain_acc"] for d in R for c, r in d["requests"].items() if c != "none"]), 1, True)
             macros[f"Route{kt}Seeds"] = str(len(R))
     # --- frozen pretrained backbone + exact heads (src.frozen_features)
     fz = load("cifar10__frozen__vitb16swag_v1__del-none__s*.json")
