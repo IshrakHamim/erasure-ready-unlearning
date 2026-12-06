@@ -19,8 +19,8 @@ from one laptop GPU (Apple M5 Pro, PyTorch MPS), so we also report training FLOP
 analysed, not measured. GPU bitwise equality (three seeds, one software stack) relied on observed determinism;
 elsewhere the scratch-vs-scratch criterion applies. ARCANE was reimplemented without official code; its objective
 collapsed despite a fixed centre, bias-free layers and no batch normalisation. Placement used class names; the balanced and
-pair-split groupings show the cost of a weaker taxonomy. Requests are class-level only; sample-level requests would
-retrain from the class's slice, which our cost model covers but we did not measure. The recipe and replay cap were
+pair-split groupings show the cost of a weaker taxonomy. Sample-level requests (retraining
+from the sample's slice) were not measured. The recipe and replay cap were
 chosen on runs that saw every class; a regulated deployment would fix them before training or record the search
 itself in the registry, so that a request also invalidates selections that used its class. The store grows by one
 checkpoint per slice (\StorePerSlice\,MB with ResNet-20, \StorePerSliceW\,MB at four times the width), i.e.\

@@ -4,10 +4,11 @@
 - replaces every macro from paper/generated/macros.tex by its value (numbers as plain text), mimicking TeX's
   space handling after a control word (so the text renders exactly as paper/main.pdf)
 - embeds the formatted bibliography (paper/main.bbl) instead of \\bibliography{refs}
-- copies figs/*.pdf used by the paper to paper_elements/figures/ (+ PNG previews; SVG via pdftocairo if present)
-Usage: .venv/bin/python -m src.flatten_paper   (needs tectonic, pdftoppm; pdftocairo for SVGs)
+- redraws the TikZ previews of Figs. 1-2; with --figs also copies figs/*.pdf (Figs. 3-5) + PNG previews
+Usage: .venv/bin/python -m src.flatten_paper   [--figs]   (needs tectonic, pdftoppm)
 """
 import re
+import tempfile
 import shutil
 import subprocess
 from pathlib import Path
@@ -52,7 +53,7 @@ def main():
     src = expand(src, macros())
     left = re.findall(r"\\(?:Sthree|Szero|Ds|Route|Frozen|Noisy|Ruler|Scale|Budget|Gate|Mps|Old)[A-Za-z]*", src)
     assert not left, f"unexpanded macros: {sorted(set(left))[:10]}"
-    import tempfile
+    pass
     with tempfile.TemporaryDirectory() as td:  # tectonic drops main.bbl unless intermediates are kept
         subprocess.run(["tectonic", "-X", "compile", "--keep-intermediates", "--outdir", td, "main.tex"], cwd=P,
                        check=True, capture_output=True)
@@ -67,12 +68,29 @@ def main():
     (OUT / "figures").mkdir(parents=True, exist_ok=True)
     (OUT / "main.tex").write_text(head + src)
     shutil.copy(P / "refs.bib", OUT / "refs.bib")
-    for f in figs:
-        shutil.copy(ROOT / "figs" / f"{f}.pdf", OUT / "figures" / f"{f}.pdf")
-        subprocess.run(["pdftoppm", "-r", "300", "-png", "-singlefile", str(OUT / "figures" / f"{f}.pdf"),
-                        str(OUT / "figures" / f)], check=False)
-        if shutil.which("pdftocairo"):
-            subprocess.run(["pdftocairo", "-svg", str(OUT / "figures" / f"{f}.pdf"), str(OUT / "figures" / f"{f}.svg")], check=False)
+    # Figures 3-5: paper_elements keeps its own editable copies drawn by figures/make_figures.py (same data);
+    # copy the repo's PDFs only when --figs is given (e.g. after the plotted data changed).
+    import sys
+    if "--figs" in sys.argv:
+        for f in figs:
+            shutil.copy(ROOT / "figs" / f"{f}.pdf", OUT / "figures" / f"{f}.pdf")
+            subprocess.run(["pdftoppm", "-r", "300", "-png", "-singlefile", str(OUT / "figures" / f"{f}.pdf"),
+                            str(OUT / "figures" / f)], check=False)
+    # previews of the two TikZ figures (standalone compile with the paper's fonts and libraries)
+    pre = src.split("\\begin{document}")[0]
+    pre = pre.replace("\\documentclass[conference]{IEEEtran}", "\\documentclass[border=2pt]{standalone}")
+    pre = pre.replace("\\IEEEoverridecommandlockouts\n", "").replace("\\usepackage{cite}\n", "")
+    tikz = re.findall(r"\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}", src, flags=re.S)
+    for name, body in zip(("fig1_architecture_preview", "fig2_placement_preview"), tikz):
+        with tempfile.TemporaryDirectory() as td:
+            (Path(td) / f"{name}.tex").write_text(pre + "\\begin{document}\n" + body + "\n\\end{document}\n")
+            r = subprocess.run(["tectonic", "-X", "compile", f"{name}.tex"], cwd=td, capture_output=True, text=True)
+            if r.returncode == 0:
+                shutil.copy(Path(td) / f"{name}.pdf", OUT / "figures" / f"{name}.pdf")
+                subprocess.run(["pdftoppm", "-r", "300", "-png", "-singlefile", str(OUT / "figures" / f"{name}.pdf"),
+                                str(OUT / "figures" / name)], check=False)
+            else:
+                print("preview failed:", name, r.stderr[-500:])
     print("wrote", OUT / "main.tex", "figures:", figs)
 
 

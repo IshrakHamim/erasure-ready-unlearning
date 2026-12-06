@@ -62,5 +62,5 @@ GPU job and are slightly inflated). We also report training FLOPs per deletion
 specialist sample), which do not depend on hardware. \emph{Storage} is the size of the component store and
 registry. \emph{Inference} cost is batch-1 latency.
 \emph{Workload.} Five-request sequences (three random orders) are replayed through S3 and S5 from a store holding only
-the original components. A Poisson workload (0.5--8 requests/h) is simulated on one deletion server with measured
-per-request costs, processing requests on arrival or in fixed batching windows.
+the original components. A Poisson workload (0.5--8 requests/h) is simulated with measured per-request costs,
+processing requests on arrival or in batching windows.

@@ -51,7 +51,11 @@ The residual audit (\AuditN{} requests) shows what S6's zero forget accuracy hid
 for the retrained S0, higher in \RefMiaSsixAbove{} of \RefMiaSsixPairs; \RefMiaFull{} for the model that was never
 unlearned). RULER's oracle-free metric~\cite{cosma2026ruler} agrees: S6's M4 (\RulerMfourSsix) stays below the
 retrained S0's (\RulerMfourOracle) in \RulerMfourSsixBelowOracle{} of \RulerN{} requests, near the never-unlearned
-model's (\RulerMfourFull). S3's features and outputs equal its scratch
+model's (\RulerMfourFull). The per-step Gaussian noise of certified fine-tuning~\cite{koloskova2025certified} (clipped
+SGD, \NoisyTTC\,s; \NoisySeedPhrase) lowers the residue only by degrading the model: ten images recover \NoisyZeroRelearn\% of $c$
+without noise, \NoisyCRelearn\% at $\sigma=10^{-3}$ (retain \NoisyCRetain\%) and \NoisyDRelearn\% at \NoisyMaxSigma{}
+(retain \NoisyDRetain\%); the implied $\varepsilon\geq$\,\NoisyDEps{} stays far outside the range where the guarantee
+holds ($\varepsilon<$\,\NoisyEpsValid), which needs about \NoisySigmaFactor$\times$ more noise. S3's features and outputs equal its scratch
 build's bit for bit (\AuditScratchIdentical/\AuditScratchPairs), so no attack can tell them apart.
 The stale router leaves only a faint trace: gate embedding AUC \EmbMiaGateStale{} vs.\ \EmbMiaGateNew, no relearning
 gain at $k=10$, and a reference-attack AUC \RefMiaGateDiff{} above S3's in \RefMiaGateAbove{} of \RefMiaGatePairs{}

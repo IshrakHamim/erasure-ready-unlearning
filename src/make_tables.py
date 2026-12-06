@@ -669,6 +669,8 @@ def review3(macros):
         req = [d["sigma"] * d["certificate"]["eps_implied"] / (3 * np.log(1e5)) for d in nz if d["sigma"] > 0]
         if req:
             macros["NoisySigmaValid"] = fmt(np.mean(req), 1)
+            macros["NoisySigmaFactor"] = fmt(np.mean(req) / max(sig), 0)
+            macros["NoisyMaxSigma"] = f"$3\\cdot10^{{-3}}$" if max(sig) == 3e-3 else f"{max(sig):g}"
         macros["NoisySeedPhrase"] = words.get(len({seed_of(d) for d in nz}), "")
     # --- RULER M2 / M4 (src.audit_ruler)
     ru = load("cifar10__auditruler__v1__del-none__s*.json")
