@@ -15,13 +15,12 @@ no accuracy or routing check reveals a stale one.
 \emph{Threats to validity.} Our data are small images (CIFAR-10, 20 CIFAR-100 superclasses) and the backbones trained
 from scratch are small (ResNet-20 and four times wider); higher resolutions, other domains and larger models trained
 from scratch are untested. All timings come
-from one laptop GPU (Apple M5 Pro, PyTorch MPS), so we also report training FLOPs; parallel training of shards is
-analysed, not measured. GPU bitwise equality (three seeds, one software stack) relied on observed determinism;
+from one laptop GPU (Apple M5 Pro, PyTorch MPS), so we also report training FLOPs; parallel shard training was not
+measured. GPU bitwise equality (three seeds, one software stack) relied on observed determinism;
 elsewhere the scratch-vs-scratch criterion applies. ARCANE was reimplemented without official code; its objective
-collapsed despite a fixed centre, bias-free layers and no batch normalisation. Placement used class names; the balanced and
-pair-split groupings show the cost of a weaker taxonomy. Sample-level requests (retraining
+collapsed despite a fixed centre, bias-free layers and no batch normalisation. Placement used class names; the pair-split
+grouping shows the cost of a poor taxonomy. Sample-level requests (retraining
 from the sample's slice) were not measured. The recipe and replay cap were
-chosen on runs that saw every class; a regulated deployment would fix them before training or record the search
-itself in the registry, so that a request also invalidates selections that used its class. The store grows by one
+chosen on runs that saw every class; a regulated deployment would fix them before training or register the search, so that a request also invalidates selections that used its class. The store grows by one
 checkpoint per slice (\StorePerSlice\,MB with ResNet-20, \StorePerSliceW\,MB at four times the width), i.e.\
 about \StoreHundred\,MB and \StoreHundredW\,GB for 100 classes.
