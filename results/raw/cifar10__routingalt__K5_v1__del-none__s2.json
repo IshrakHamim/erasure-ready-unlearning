@@ -1,0 +1,328 @@
+{
+  "exp_id": "cifar10__routingalt__K5_v1__del-none__s2",
+  "git_commit": "d1f7e48302777036795ea099088a580a7f1a34fd",
+  "environment": {
+    "chip": "Apple M5 Pro",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.15",
+    "torch": "2.15.0",
+    "torchvision": "0.29.2",
+    "numpy": "2.5.5",
+    "device": "mps"
+  },
+  "written_at": "2026-12-07T02:24:36+0600",
+  "store": "S3cap875natK5sem",
+  "modes": [
+    "gate",
+    "msp",
+    "cosine",
+    "energy",
+    "entropy"
+  ],
+  "requests": {
+    "none": {
+      "gate": {
+        "test_acc_all": 0.758400022983551,
+        "retain_acc": 0.758400022983551,
+        "routing_acc_retain": 0.8072999715805054
+      },
+      "msp": {
+        "test_acc_all": 0.334199994802475,
+        "retain_acc": 0.334199994802475
+      },
+      "cosine": {
+        "test_acc_all": 0.16750000417232513,
+        "retain_acc": 0.16750000417232513
+      },
+      "energy": {
+        "test_acc_all": 0.16529999673366547,
+        "retain_acc": 0.16529999673366547
+      },
+      "entropy": {
+        "test_acc_all": 0.334199994802475,
+        "retain_acc": 0.334199994802475
+      }
+    },
+    "0": {
+      "gate": {
+        "test_acc_all": 0.6927000284194946,
+        "retain_acc": 0.7696666717529297,
+        "routing_acc_retain": 0.8180000185966492,
+        "forget_acc_0": 0.0
+      },
+      "msp": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_0": 0.0
+      },
+      "cosine": {
+        "test_acc_all": 0.16580000519752502,
+        "retain_acc": 0.18422222137451172,
+        "forget_acc_0": 0.0
+      },
+      "energy": {
+        "test_acc_all": 0.16459999978542328,
+        "retain_acc": 0.18288889527320862,
+        "forget_acc_0": 0.0
+      },
+      "entropy": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_0": 0.0
+      }
+    },
+    "1": {
+      "gate": {
+        "test_acc_all": 0.6783000230789185,
+        "retain_acc": 0.7536666393280029,
+        "routing_acc_retain": 0.801111102104187,
+        "forget_acc_1": 0.0
+      },
+      "msp": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_1": 0.0
+      },
+      "cosine": {
+        "test_acc_all": 0.1655000001192093,
+        "retain_acc": 0.18388888239860535,
+        "forget_acc_1": 0.0
+      },
+      "energy": {
+        "test_acc_all": 0.1639000028371811,
+        "retain_acc": 0.18211111426353455,
+        "forget_acc_1": 0.0
+      },
+      "entropy": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_1": 0.0
+      }
+    },
+    "2": {
+      "gate": {
+        "test_acc_all": 0.7148000001907349,
+        "retain_acc": 0.7942222356796265,
+        "routing_acc_retain": 0.8402222394943237,
+        "forget_acc_2": 0.0
+      },
+      "msp": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_2": 0.0
+      },
+      "cosine": {
+        "test_acc_all": 0.17389999330043793,
+        "retain_acc": 0.19322222471237183,
+        "forget_acc_2": 0.0
+      },
+      "energy": {
+        "test_acc_all": 0.17229999601840973,
+        "retain_acc": 0.19144444167613983,
+        "forget_acc_2": 0.0
+      },
+      "entropy": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_2": 0.0
+      }
+    },
+    "3": {
+      "gate": {
+        "test_acc_all": 0.7207000255584717,
+        "retain_acc": 0.800777792930603,
+        "routing_acc_retain": 0.835444450378418,
+        "forget_acc_3": 0.0
+      },
+      "msp": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_3": 0.0
+      },
+      "cosine": {
+        "test_acc_all": 0.15610000491142273,
+        "retain_acc": 0.1734444499015808,
+        "forget_acc_3": 0.0
+      },
+      "energy": {
+        "test_acc_all": 0.1535000056028366,
+        "retain_acc": 0.17055556178092957,
+        "forget_acc_3": 0.0
+      },
+      "entropy": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_3": 0.0
+      }
+    },
+    "4": {
+      "gate": {
+        "test_acc_all": 0.7027000188827515,
+        "retain_acc": 0.7807777523994446,
+        "routing_acc_retain": 0.8317777514457703,
+        "forget_acc_4": 0.0
+      },
+      "msp": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_4": 0.0
+      },
+      "cosine": {
+        "test_acc_all": 0.156700000166893,
+        "retain_acc": 0.17411111295223236,
+        "forget_acc_4": 0.0
+      },
+      "energy": {
+        "test_acc_all": 0.1543000042438507,
+        "retain_acc": 0.17144444584846497,
+        "forget_acc_4": 0.0
+      },
+      "entropy": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_4": 0.0
+      }
+    },
+    "5": {
+      "gate": {
+        "test_acc_all": 0.6992999911308289,
+        "retain_acc": 0.7770000100135803,
+        "routing_acc_retain": 0.8112221956253052,
+        "forget_acc_5": 0.0
+      },
+      "msp": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_5": 0.0
+      },
+      "cosine": {
+        "test_acc_all": 0.1729000061750412,
+        "retain_acc": 0.19211110472679138,
+        "forget_acc_5": 0.0
+      },
+      "energy": {
+        "test_acc_all": 0.16869999468326569,
+        "retain_acc": 0.18744444847106934,
+        "forget_acc_5": 0.0
+      },
+      "entropy": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_5": 0.0
+      }
+    },
+    "6": {
+      "gate": {
+        "test_acc_all": 0.6923999786376953,
+        "retain_acc": 0.7693333625793457,
+        "routing_acc_retain": 0.8149999976158142,
+        "forget_acc_6": 0.0
+      },
+      "msp": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_6": 0.0
+      },
+      "cosine": {
+        "test_acc_all": 0.18289999663829803,
+        "retain_acc": 0.20322221517562866,
+        "forget_acc_6": 0.0
+      },
+      "energy": {
+        "test_acc_all": 0.17829999327659607,
+        "retain_acc": 0.19811111688613892,
+        "forget_acc_6": 0.0
+      },
+      "entropy": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_6": 0.0
+      }
+    },
+    "7": {
+      "gate": {
+        "test_acc_all": 0.6917999982833862,
+        "retain_acc": 0.768666684627533,
+        "routing_acc_retain": 0.8177777528762817,
+        "forget_acc_7": 0.0
+      },
+      "msp": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_7": 0.0
+      },
+      "cosine": {
+        "test_acc_all": 0.1396999955177307,
+        "retain_acc": 0.15522222220897675,
+        "forget_acc_7": 0.0
+      },
+      "energy": {
+        "test_acc_all": 0.13830000162124634,
+        "retain_acc": 0.1536666601896286,
+        "forget_acc_7": 0.0
+      },
+      "entropy": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_7": 0.0
+      }
+    },
+    "8": {
+      "gate": {
+        "test_acc_all": 0.6837000250816345,
+        "retain_acc": 0.7596666812896729,
+        "routing_acc_retain": 0.8071110844612122,
+        "forget_acc_8": 0.0
+      },
+      "msp": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_8": 0.0
+      },
+      "cosine": {
+        "test_acc_all": 0.16519999504089355,
+        "retain_acc": 0.18355555832386017,
+        "forget_acc_8": 0.0
+      },
+      "energy": {
+        "test_acc_all": 0.16380000114440918,
+        "retain_acc": 0.18199999630451202,
+        "forget_acc_8": 0.0
+      },
+      "entropy": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_8": 0.0
+      }
+    },
+    "9": {
+      "gate": {
+        "test_acc_all": 0.6805999875068665,
+        "retain_acc": 0.7562222480773926,
+        "routing_acc_retain": 0.8008888959884644,
+        "forget_acc_9": 0.0
+      },
+      "msp": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_9": 0.0
+      },
+      "cosine": {
+        "test_acc_all": 0.16750000417232513,
+        "retain_acc": 0.18611110746860504,
+        "forget_acc_9": 0.0
+      },
+      "energy": {
+        "test_acc_all": 0.16529999673366547,
+        "retain_acc": 0.1836666613817215,
+        "forget_acc_9": 0.0
+      },
+      "entropy": {
+        "test_acc_all": 0.10000000149011612,
+        "retain_acc": 0.1111111119389534,
+        "forget_acc_9": 0.0
+      }
+    }
+  },
+  "seconds": 82.7541172504425
+}

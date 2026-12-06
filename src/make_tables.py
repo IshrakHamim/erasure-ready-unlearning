@@ -662,9 +662,13 @@ def review3(macros):
             macros[f"Noisy{t}N"] = str(len(g))
             if sg > 0:
                 e = np.mean([d["certificate"]["eps_implied"] for d in g])
-                macros[f"Noisy{t}Eps"] = fmt(e, 0) if e < 1e5 else f"{e:.1e}"
+                ex = int(np.floor(np.log10(e))); macros[f"Noisy{t}Eps"] = f"${e / 10**ex:.1f}\\cdot10^{{{ex}}}$"
         macros["NoisyTTC"] = fmt(np.mean([d["deletion"]["ttc_seconds"] for d in nz]), 0)
         macros["NoisyEpsValid"] = fmt(3 * np.log(1e5), 1)
+        # eps is proportional to 1/sigma (Thm 4.1, same T, C0, C1, gamma): sigma needed for eps at the validity bound
+        req = [d["sigma"] * d["certificate"]["eps_implied"] / (3 * np.log(1e5)) for d in nz if d["sigma"] > 0]
+        if req:
+            macros["NoisySigmaValid"] = fmt(np.mean(req), 1)
         macros["NoisySeedPhrase"] = words.get(len({seed_of(d) for d in nz}), "")
     # --- RULER M2 / M4 (src.audit_ruler)
     ru = load("cifar10__auditruler__v1__del-none__s*.json")

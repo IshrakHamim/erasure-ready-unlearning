@@ -15,13 +15,11 @@ GraphEraser~\cite{chen2022graph} and RecEraser~\cite{chen2022rec} keep the parti
 the aggregator, which then sees every partition; its own lineage must be handled for the system to stay exact---the
 issue that our original gate ignored. ARCANE~\cite{yan2022arcane} is the closest design to ours.
 
-\emph{Relation to ARCANE.} ARCANE trains one one-class classifier per class with a class-centre objective; the
-class with the lowest anomaly score wins. A class request drops one model at no training cost, which no sharded
-design can beat; the price is that every query evaluates one model per class and each model sees only its own class,
-so accuracy depends on how comparable the scores of independent models are. The positives-only training is
-forced by exactness, not a modelling choice: a per-class model that used other classes as negatives would depend on
-them, and any class request would invalidate every model. Our design sits between SISA and
-ARCANE on the placement spectrum; we measure all three under one backbone and accounting.
+\emph{Relation to ARCANE.} ARCANE trains one one-class model per class with a class-centre objective; the lowest
+anomaly score wins. A class request drops one model at no training cost, but every query evaluates all models, and
+each sees only its own class---forced by exactness, since a model that used other classes as negatives would depend
+on them---so accuracy hinges on how comparable independent scores are. Our design sits between SISA and ARCANE on
+the placement spectrum.
 
 \emph{Deletion in data systems.} Data-management work treats deletion as a requirement with latency and cost
 targets: Amnesia~\cite{schelter2020amnesia} and HedgeCut~\cite{schelter2021hedgecut} support low-latency decremental
@@ -48,8 +46,7 @@ and concurrent work compares efficient unlearning with retraining stopped early,
 reflects a smaller training budget~\cite{ding2026ease}. Representation-level metrics~\cite{cosma2026ruler} and
 relearning audits~\cite{dehghani2026sfra} show that zero forget accuracy can hide a class that the features still encode;
 per-example attacks show that population-level membership tests overstate what approximate methods
-forget~\cite{hayes2024inexact}, and recent benchmarks compare many methods under one protocol~\cite{cadet2024deepunlearn}
-and call for larger datasets and modern backbones~\cite{kim2026truly}. Our pitfalls concern the cost side: what counts as
+forget~\cite{hayes2024inexact}. Our pitfalls concern the cost side: what counts as
 the time of a request, and which retrain recipe is the baseline.
 
 \emph{Gap.} Prior designs are each evaluated under their own recipe and cost accounting; none compares the whole

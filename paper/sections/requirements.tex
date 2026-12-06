@@ -5,8 +5,7 @@ We consider an image-classification service trained on a labelled corpus $D=\big
 \emph{Data subjects and regulators} require that a deletion request is honoured
 completely (GDPR Art.~17); the \emph{service owner} cares about accuracy on what remains, compute, storage and time out
 of compliance; \emph{clients} care about inference latency and availability. A \emph{class-deletion request} $\mathrm{del}(c)$ asks that every sample of class $c$
-be forgotten, for example because a data provider withdraws a whole category or a label turns out to be unlawful.
-Requests arrive one at a time, either as a short sequence or as a stream. The class taxonomy (the class
+be forgotten. Requests arrive one at a time, either as a short sequence or as a stream. The class taxonomy (the class
 \emph{names}) is known before training; the image data of a class is never used to decide where it is placed.
 
 \subsection{Requirements}

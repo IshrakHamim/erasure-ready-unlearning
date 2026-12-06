@@ -142,3 +142,8 @@ env ERASE_DATASET=cifar100c .venv/bin/python -m src.s0_budget --seed 2
 .venv/bin/python -m src.audit_residual --seed 1 --width 4
 .venv/bin/python -m src.audit_residual --seed 2 --width 4
 .venv/bin/python -m src.audit_residual --seed 0 --width 4 --classes all
+.venv/bin/python -m src.audit_residual --seed 1 --width 4 --classes all
+.venv/bin/python -m src.routing_alt --seed 0
+.venv/bin/python -m src.routing_alt --seed 1
+.venv/bin/python -m src.routing_alt --seed 2
+.venv/bin/python -m src.s6_noisy --seed 0 --classes 3 --sigmas 0,1e-3

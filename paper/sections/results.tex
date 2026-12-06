@@ -15,7 +15,7 @@ with zero accuracy on the class either way. Only lineage reveals the dependency.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.86\columnwidth]{../figs/original_audit.pdf}
+\includegraphics[width=0.8\columnwidth]{../figs/original_audit.pdf}
 \caption{Original system (2$\times$5, deleting \textit{dog}, one seed): (a) the claimed speed-up used one slice's
 time, not the end-to-end time with the gate retraining that exactness requires; (b) a stale and a retrained gate
 behave alike.}\label{fig:audit}
@@ -27,8 +27,7 @@ exactness test passes on deterministic CPU kernels for all \CpuProofClasses{} cl
 prediction equal; negative controls behave as required). At full scale on the MPS GPU (S3, \MpsTestedClasses{} requests, \MpsSeedPhrase), the unlearned system and independent
 scratch builds agree on every test prediction and weight (\MpsWeightBuilds{} builds, \MpsWeightDiffering{} differing
 values), as do two scratch builds of a class (\MpsScratchPairs{} requests); S0 retrains repeated a week later
-reproduced their predictions in \OracleIdentical{} of \OracleN. PyTorch does not guarantee this determinism, so the
-scratch-vs-scratch comparison remains the criterion.
+reproduced their predictions in \OracleIdentical{} of \OracleN.
 
 \subsection{Main comparison}
 Table~\ref{tab:main} compares the systems over all ten deleted classes. S0 keeps \SzeroRetain\% retain accuracy and
@@ -53,7 +52,7 @@ The residual audit (\AuditN{} requests) shows what S6's zero forget accuracy hid
 (AUC \EmbMiaSsix{} vs.\ \EmbMiaOracle), as does the reference-model attack (\RefMiaSsix{} vs.\ \RefMiaOracle{}
 for the retrained S0, higher in \RefMiaSsixAbove{} of \RefMiaSsixPairs; \RefMiaFull{} for the model that was never
 unlearned). S3's features and outputs equal its scratch
-build's bit for bit (\AuditScratchIdentical/\AuditScratchPairs), so no attack, however strong, can tell them apart.
+build's bit for bit (\AuditScratchIdentical/\AuditScratchPairs), so no attack can tell them apart.
 The stale router leaves only a faint trace: gate embedding AUC \EmbMiaGateStale{} vs.\ \EmbMiaGateNew, no relearning
 gain at $k=10$, and a reference-attack AUC \RefMiaGateDiff{} above S3's in \RefMiaGateAbove{} of \RefMiaGatePairs{}
 requests---consistent, but far too weak to certify anything. Only the lineage audit flags it with certainty.
@@ -71,10 +70,12 @@ makes \SthreeSlowerClasses{} of the ten requests \emph{slower} than retraining t
 does: at cap 0.5, \SthreeCapMidSlowerClasses{} of the ten requests are slower than a retrain and the worst
 (\SthreeCapMidWorstClass, \SthreeCapMidWorstTTC\,s) is still \SthreeCapMidWorstSpeedup$\times$ faster. When the request distribution is known, placing the most likely classes last lowers the expected TTC from
 \OrderMatchedNatExpTTC\,s to \OrderMatchedByExpTTC\,s (\OrderMatchedSaving\%, same seeds) at unchanged accuracy.
+Storing both orders, as S3T stores several~\cite{chowdhury2025s3t} (\TwoOrderStoreMB\,MB), and serving each request
+from the cheaper one lowers the mean TTC to \TwoOrderTTC\,s, but the worst request still takes \TwoOrderWorstTTC\,s.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.86\columnwidth]{../figs/per_class_ttc.pdf}
+\includegraphics[width=0.8\columnwidth]{../figs/per_class_ttc.pdf}
 \caption{TTC per deleted class (mean $\pm$ std, three seeds) in S3's slice order: S0 and S1 pay a full retrain for
 every class; S3's cost falls with the class's position in its shard.}\label{fig:perclass}
 \end{figure}
@@ -92,7 +93,7 @@ on one device (\DsSisaKfiveTTC\,s; \DsSisaKfiveParTTC\,s on five devices).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.88\columnwidth]{../figs/pareto.pdf}
+\includegraphics[width=0.84\columnwidth]{../figs/pareto.pdf}
 \caption{Retain accuracy vs.\ time-to-compliance (mean over classes and seeds; bars: std). The dashed line is S3's
 replay-cap sweep, the dotted line its shard-count sweep ($K=2,3,5$, cap 0.875); the solid line is S0's retrain stopped after 3--35
 epochs (best-validation checkpoint; \BudgetSeeds{} seeds); the open diamond is $K=5$ with patience 3. S2 and
@@ -138,7 +139,11 @@ calibrated; \SfiveRotSeedPhrase): the collapse explained most of S5's failure, b
 still costs \SfiveRotGap{} points against S3.
 \emph{Router.} The gate routes \GateRoutingAcc\% of test images correctly (\GateKfiveRoutingAcc\% with $K=5$) at ECE
 \GateECE{} (\GateKfiveECE{} with $K=5$; under-confident from label smoothing; retrained gates at most
-\GateECEAfterMax): its errors, not miscalibration, bound S3's accuracy.
+\GateECEAfterMax): its errors, not miscalibration, bound S3's accuracy. A router that is never trained needs no
+retraining and keeps the system exact, but on the stored systems (\RouteSeeds{} seeds) the best of four such
+routers (max-softmax, max-cosine, energy~\cite{liu2020energy}, lowest entropy) keeps \RouteBestRetain\% (\RouteBestName)
+against the gate's \RouteGateRetain\%, and with $K=5$ \RouteKfiveBestRetain\% against \RouteKfiveGateRetain\%: a
+deletion leaves a one-class specialist whose confidence is always 1, which captures every query.
 
 \subsection{Request streams}\label{sec:res-streams}
 Measured sequences of five requests (three orders $\times$ three seeds, \SeqRuns{} runs, store holding only the
@@ -150,9 +155,8 @@ accurate in \SeqBudgetWins{} of \SeqBudgetPairs{} steps): slice reuse does not c
 request at no cost but keeps \SeqSfiveLastRetain\% on the five remaining classes. In a simulated Poisson workload
 (\WlSeeds{} seeds, measured per-request costs), S3 has the lowest mean compliance latency at 1 request/h
 (\WlThreeLowImmMean\,s vs.\ \WlZeroLowImmMean\,s for S0) but a higher 95th percentile (\WlThreeLowImmPtile\,s vs.\
-\WlZeroLowImmPtile\,s); batching requests in 30-minute windows favours S0, whose one retrain serves any number of
-requests (8 requests/h: \WlZeroHighWinMean\,s vs.\ \WlThreeHighWinMean\,s; S3 modelled pessimistically,
-+\WlModelBias\%).
+\WlZeroLowImmPtile\,s); 30-minute batching windows favour S0, whose one retrain serves them all (8 requests/h:
+\WlZeroHighWinMean\,s vs.\ \WlThreeHighWinMean\,s; S3's cost model +\WlModelBias\%).
 
 \subsection{Requirement traceability}
 \input{tables/traceability}

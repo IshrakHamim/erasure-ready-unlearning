@@ -11,14 +11,13 @@ rule), a low replay cap and the most likely classes last; the cap, not the mean,
 superclasses); add shards rather than slices. Whatever the placement, retrain the router on every request:
 no accuracy or routing check reveals a stale one.
 
-\emph{Threats to validity.} Our data are small images (CIFAR-10 and the 20 CIFAR-100 superclasses) with ResNet-20
-and a four times wider check that confirms the verdict (Section~\ref{sec:res-robust}); larger backbones, higher resolutions and other domains are
-untested, and with more classes per shard, slice chains and replay grow, as the 20-class run shows. All timings come
+\emph{Threats to validity.} Our data are small images (CIFAR-10, 20 CIFAR-100 superclasses) and the backbones trained
+from scratch are small (ResNet-20 and four times wider); higher resolutions, other domains and larger models trained
+from scratch are untested. All timings come
 from one laptop GPU (Apple M5 Pro, PyTorch MPS), so we also report training FLOPs; parallel training of shards is
 analysed, not measured. GPU bitwise equality (three seeds, one software stack) relied on observed determinism;
-elsewhere the scratch-vs-scratch criterion applies. ARCANE was reimplemented without official code and its objective
-collapsed despite a fixed centre, bias-free layers and no batch normalisation; the rotation variant bounds what a
-stronger one-class learner changes. Placement used class names; the balanced and
+elsewhere the scratch-vs-scratch criterion applies. ARCANE was reimplemented without official code; its objective
+collapsed despite a fixed centre, bias-free layers and no batch normalisation. Placement used class names; the balanced and
 pair-split groupings show the cost of a weaker taxonomy. Requests are class-level only; sample-level requests would
 retrain from the class's slice, which our cost model covers but we did not measure. The recipe and replay cap were
 chosen on runs that saw every class; a regulated deployment would fix them before training or record the search

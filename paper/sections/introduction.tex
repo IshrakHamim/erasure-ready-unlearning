@@ -8,18 +8,17 @@ without them. Retraining for every request is expensive, so the question becomes
 should the training data and the models be organised so that a deletion request can be honoured completely, quickly
 and verifiably, without giving up too much accuracy, storage or inference speed?}
 
-Partition-and-aggregate architectures such as SISA~\cite{bourtoule2021sisa} answer this question for requests that
-touch a few samples: shard the data, train one model per shard, and retrain only the shard that held the sample.
-\emph{Class-level} requests---forget every image of a class---break that answer: under random placement every shard
-holds every class, so a class request retrains every shard. Placing classes deliberately avoids this but creates new
-problems: models trained on class-disjoint slices forget earlier classes, a learned router is itself trained on every
-class, and the cost of a request depends on where its class sits. Our earlier work~\cite{mahi2026sisa} proposed
-class-aware sequential slicing with replay and a gating router for this setting; its evaluation did not hold up: the
-router was never retrained, so the system was not exact, savings were computed per slice, and no other unlearning
-architecture was compared.
+Partition-and-aggregate architectures such as SISA~\cite{bourtoule2021sisa} answer it for requests that touch a few
+samples: shard the data, train one model per shard, retrain only the shard that held the sample. \emph{Class-level}
+requests---forget every image of a class---break that answer: under random placement every shard holds every class
+and is retrained. Placing classes deliberately avoids this but creates new problems: class-disjoint slices forget
+earlier classes, a learned router is trained on every class, and a request's cost depends on where its class sits.
+Our earlier work~\cite{mahi2026sisa} proposed class-aware sequential slicing with replay and a gating router for
+this setting, but its router was never retrained (so the system was not exact), savings were computed per slice,
+and no other unlearning architecture was compared.
 
 We study how the placement of classes into shards and slices governs the cost, accuracy and verifiability of class
-deletion. The mechanism is simple; its consequences are measurable and often counter-intuitive. Our contributions:
+deletion. Our contributions:
 \begin{itemize}
 \item \textbf{C1 Architecture.} A reference architecture for an erasure-capable classification service
 (Section~\ref{sec:arch}) whose key component is a \emph{lineage-keyed component store}: every model and the router are

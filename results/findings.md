@@ -500,3 +500,11 @@ Ten labelled images recover 80.6% of c from S6's features (ResNet-20: 66.5%) vs 
 10/10); S0full 85.6%. Embedding MIA S6 0.562 vs oracle 0.493 (S0full 0.560). S6w4 TTC 168 s at 93.4% retain. A bigger
 model keeps more of the deleted class under fine-tuning; the approximate-vs-exact gap does not close with scale.
 Seeds 0-1 rerunning (bug: width-1 scratch stores were rebuilt with the width-4 config; fixed 2d42108).
+F64 update (7 Dec 02:30): seed 0 complete and seed 1 at 6/10 when the macros were regenerated (22 requests, three
+seeds represented); S6w4 ten-shot relearning 83.6% vs oracle 6.7%, higher in 22/22. Final numbers come from
+make_tables once seed 1 is complete.
+F65. **Exact routing without retraining (review 3, Q6/W4; 3 seeds, post hoc): untrained routers are far worse than the
+retrained gate.** On the stored K=2 / K=5 systems (rebuilt, nothing trained), mean retain accuracy over 30 deletions:
+gate 86.0 / 77.5%; max-softmax 68.4 / 11.1; max-cosine 51.7 / 21.6; energy 51.0 / 21.3; lowest entropy 72.9 / 11.1.
+At K=5 a deletion leaves a one-class specialist (softmax over one class = 1, entropy 0), which wins every query under
+max-softmax and entropy routing (11.1% = 1/9). Gate retraining is necessary for usable accuracy, not only for exactness.
