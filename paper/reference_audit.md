@@ -71,3 +71,9 @@ entry (not a reference) added at the top of refs.bib: references with more than 
 - dosovitskiy2021vit — ViT, ICLR 2021; well-known, not re-searched.
 - liu2020energy — energy-based OOD detection, NeurIPS 2020; well-known, not re-searched.
 - cosma2026ruler details re-read 7 Dec: Cosma & Finke, WIPE-OUT @ ECML PKDD 2026; M2/M4 definitions used in src/audit_ruler.py.
+
+## 7 Dec 2026 (overnight) — citation set after the review-3 integration
+- Verified by web search 7 Dec: singh2022swag (CVF open access + mlanthology: CVPR 2022, pp. 804-814, doi 10.1109/CVPR52688.2022.00088; pages added to refs.bib); liu2020energy (NeurIPS 2020 poster 17313, arXiv:2010.03759, same four authors).
+- Now cited: singh2022swag (frozen ViT-B/16 SWAG backbone, Sec. VI-F), liu2020energy (energy routing, Sec. VI-F), koloskova2025certified (noisy FT, Sec. VI-C), cosma2026ruler (M4, Sec. VI-C).
+- No longer cited (kept in refs.bib, not printed): cadet2024deepunlearn, kim2026truly, hendrycks2019selfsup, dosovitskiy2021vit, su2023knot — removed for the 8-page limit; each was a secondary citation next to a kept one.
+- Printed reference list: 40 entries; every \cite key resolves (no '?' in the PDF).
