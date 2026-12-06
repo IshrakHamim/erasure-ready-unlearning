@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import time
 from dataclasses import dataclass, field, asdict, replace
 from pathlib import Path
@@ -477,7 +478,8 @@ class ErasureSystem:
     # ------------------------------------------------------------------ inference
     @torch.no_grad()
     def predict(self, data: C.DeviceData, mode: str = "gate", batch: int = 1000):
-        """mode: gate (route with the gate) | msp (max softmax over shards) | cosine (max cosine over owned classes)."""
+        """mode: gate (route with the gate) | msp (max softmax over shards) | cosine (max cosine over owned classes) |
+        energy (max logsumexp of logits) | entropy (lowest normalised entropy); all but gate are untrained routers."""
         preds, probs_out = [], []
         for xb, _ in data.batches(batch, shuffle=False, augment=False):
             outs = [m(xb) for m in self.specialists]
@@ -491,7 +493,14 @@ class ErasureSystem:
             else:
                 best = torch.full((len(xb),), -1e9, device=C.DEVICE); win = torch.zeros(len(xb), dtype=torch.long, device=C.DEVICE)
                 for s, (m, o) in enumerate(zip(self.specialists, outs)):
-                    score = F.softmax(o, 1).max(1).values if mode == "msp" else (o / m.head.scale).max(1).values
+                    if mode == "msp":
+                        score = F.softmax(o, 1).max(1).values
+                    elif mode == "energy":  # negative free energy (Liu et al., 2020), untrained routing
+                        score = torch.logsumexp(o, 1)
+                    elif mode == "entropy":  # most certain shard: lowest normalised predictive entropy
+                        q = F.softmax(o, 1); score = (q * q.clamp_min(1e-12).log()).sum(1) / math.log(max(o.shape[1], 2))
+                    else:
+                        score = (o / m.head.scale).max(1).values
                     better = score > best; best = torch.where(better, score, best); win = torch.where(better, torch.full_like(win, s), win)
                 for s, (m, o) in enumerate(zip(self.specialists, outs)):
                     sel = win == s
