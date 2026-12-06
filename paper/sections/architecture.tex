@@ -11,13 +11,13 @@
   \node[comp] (req) {deletion\\request $\mathrm{del}(c)$};
   \node[comp, right=of req, fill=blue!6] (ctrl) {deletion\\controller};
   \node[comp, right=of ctrl] (ver) {verifier\\(audit, MIA,\\scratch test)};
-  \node[comp, below=6mm of req] (data) {training\\data $D$};
-  \node[comp, below=6mm of ctrl, fill=blue!6] (place) {placement\\policy};
+  \node[comp, below=4.5mm of req] (data) {training\\data $D$};
+  \node[comp, below=4.5mm of ctrl, fill=blue!6] (place) {placement\\policy};
   \node[store, right=of place] (reg) {metadata\\registry};
-  \node[comp, below=6mm of data] (buf) {per-class\\replay buffers};
-  \node[comp, below=6mm of place, fill=blue!6] (train) {slice trainers\\+ gate trainer};
+  \node[comp, below=4.5mm of data] (buf) {per-class\\replay buffers};
+  \node[comp, below=4.5mm of place, fill=blue!6] (train) {slice trainers\\+ gate trainer};
   \node[store, right=of train] (cas) {lineage-keyed\\component store};
-  \node[comp, below=6mm of train, fill=green!6] (gate) {gate\\(router)};
+  \node[comp, below=4.5mm of train, fill=green!6] (gate) {gate\\(router)};
   \node[comp, right=of gate, fill=green!6] (spec) {specialist $s$\\(1 of $K$)};
   \node[comp, left=6mm of gate] (query) {query $x$};
   \draw[flow] (req) -- (ctrl);
@@ -88,9 +88,8 @@ Shard $s$ with class order $(c_1,\dots,c_{n_s})$ produces a chain of specialist 
 $\theta_{s,j}=F(\theta_{s,j-1}; D_{c_j}, B_{c_1..c_{j-1}})$, where $B$ are replay samples of the earlier classes.
 A request for $c_j$ invalidates $\theta_{s,j},\dots,\theta_{s,n_s}$ and nothing else. Three policies span the design
 space (Fig.~\ref{fig:placement}): \emph{random} (SISA), \emph{class-aware} (ours: one shard per group of classes) and
-\emph{per-class} (ARCANE). Inside class-aware placement, two decisions matter. \emph{Grouping}: classes are grouped by WordNet similarity of their names, which
-uses no image data and makes the router's task easier (vehicles vs.\ animals for $K=2$). \emph{Order}: a request
-costs the retraining of all slices after the deleted class, so classes that are more likely to be deleted are placed
+\emph{per-class} (ARCANE). \emph{Grouping}: classes are grouped by WordNet similarity of their names, which uses no
+image data and eases routing (vehicles vs.\ animals for $K=2$). \emph{Order}: classes more likely to be deleted go
 last when a request distribution is known (the slice analogue of ARCANE's erasure-probability sorting).
 
 \subsection{Replay buffers}

@@ -3,8 +3,8 @@ A deep learning service that must honour right-to-erasure requests needs an arch
 class is complete, fast and verifiable. How classes are placed into shards and slices determines what such a deletion
 costs. Our reference architecture stores every model in a lineage-keyed component store under the data it
 was trained on, so a deletion is a rebuild through the store and exactness becomes testable. We define requirements
-and a verification procedure (lineage audit, comparison with a from-scratch build, forget/retain accuracy, membership
-inference, residual audit) and compare, under one recipe and cost accounting on CIFAR-10 (all ten classes, three
+and a verification procedure (lineage audit, from-scratch comparison, forgetting, membership inference, residual
+audit) and compare, under one recipe and cost accounting on CIFAR-10 (all ten classes, three
 seeds), monolithic retraining, SISA with random placement, class-aware sequential slicing with replay and a router
 (ours), per-class placement and approximate fine-tuning. For every class the unlearned system is bitwise identical to
 a from-scratch build (on deterministic CPU kernels at reduced scale; observed on the GPU for \MpsSeedPhrase).

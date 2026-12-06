@@ -132,11 +132,18 @@ with ResNet-20; oracle \ScaleRelearnTenOracle\%, \ScaleRelearnTenSsixAbove/\Scal
 adversarial grouping fixed from names, lowers routing accuracy from \DsSemRouting\% to
 \DsPairRouting\% and retain accuracy from \DsSemRetain\% to \DsPairRetain\% (lower in \DsPairBelow{} of
 \DsPairPairs{} requests; \DsPairSeedPhrase): grouping confusable classes together is what makes routing easy.
-\emph{Per-class learner.} Replacing ARCANE's objective by rotation prediction~\cite{golan2018geometric,hendrycks2019selfsup},
+\emph{Per-class learner.} Replacing ARCANE's objective by rotation prediction~\cite{golan2018geometric},
 a one-class learner without a collapsed solution, raises the own-class AUC of the per-class models from
 \SfiveOneClassAUC{} to \SfiveRotOneClassAUC{} and retain accuracy to \SfiveRotRetain\% (\SfiveRotCalRetain\%
 calibrated; \SfiveRotSeedPhrase): the collapse explained most of S5's failure, but learning without negatives
 still costs \SfiveRotGap{} points against S3.
+\emph{Pretrained backbone.} Features from a frozen ViT-B/16 pretrained outside the
+service~\cite{singh2022swag} (\FrozenParams\,M parameters) change the picture: per-class
+prototypes, each the mean of its own class's features (ARCANE's positives-only rule), keep \FrozenNcmRetain\% and
+delete at no training cost; a linear head retrained without $c$ keeps \FrozenLinRetain\% in \FrozenLinTTC\,s
+(\FrozenSeedPhrase). Exactness then covers only the service's data: the backbone's training set lies outside the
+registry, and ten labelled images recover \FrozenRelearnTen\% of $c$ from the frozen features, for the unlearned
+system and its retrained reference alike. Our verdicts concern features learned from the service's own data.
 \emph{Router.} The gate routes \GateRoutingAcc\% of test images correctly (\GateKfiveRoutingAcc\% with $K=5$) at ECE
 \GateECE{} (\GateKfiveECE{} with $K=5$; under-confident from label smoothing; retrained gates at most
 \GateECEAfterMax): its errors, not miscalibration, bound S3's accuracy. A router that is never trained needs no
@@ -146,17 +153,15 @@ against the gate's \RouteGateRetain\%, and with $K=5$ \RouteKfiveBestRetain\% ag
 deletion leaves a one-class specialist whose confidence is always 1, which captures every query.
 
 \subsection{Request streams}\label{sec:res-streams}
-Measured sequences of five requests (three orders $\times$ three seeds, \SeqRuns{} runs, store holding only the
-original components) cost S3 \SeqSthreeCum\,s in total against \SeqSzeroCum\,s for five full retrains of S0 (modelled
+Measured sequences of five requests (three orders $\times$ three seeds, \SeqRuns{} runs) cost S3 \SeqSthreeCum\,s in total against \SeqSzeroCum\,s for five full retrains of S0 (modelled
 from its measured single retrains; \SeqSpeedup$\times$): rebuilt slices are reused by later requests. A monolith
 retrained after every request but stopped after \SeqBudgetE{} epochs serves the same sequences in \SeqBudgetCum\,s at
 \SeqBudgetRetain\% mean retain accuracy against S3's \SeqBudgetSthreeCum\,s at \SeqBudgetSthreeRetain\% (more
 accurate in \SeqBudgetWins{} of \SeqBudgetPairs{} steps): slice reuse does not change the verdict. S5 answers every
 request at no cost but keeps \SeqSfiveLastRetain\% on the five remaining classes. In a simulated Poisson workload
 (\WlSeeds{} seeds, measured per-request costs), S3 has the lowest mean compliance latency at 1 request/h
-(\WlThreeLowImmMean\,s vs.\ \WlZeroLowImmMean\,s for S0) but a higher 95th percentile (\WlThreeLowImmPtile\,s vs.\
-\WlZeroLowImmPtile\,s); 30-minute batching windows favour S0, whose one retrain serves them all (8 requests/h:
-\WlZeroHighWinMean\,s vs.\ \WlThreeHighWinMean\,s; S3's cost model +\WlModelBias\%).
+(\WlThreeLowImmMean\,s vs.\ \WlZeroLowImmMean\,s) but not the lowest 95th percentile, and batching requests
+favours S0, whose one retrain serves them all.
 
 \subsection{Requirement traceability}
 \input{tables/traceability}

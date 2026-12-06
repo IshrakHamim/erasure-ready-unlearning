@@ -1,0 +1,159 @@
+{
+  "exp_id": "cifar10__frozen__vitb16swag_v1__del-none__s1",
+  "git_commit": "d23494543b8e99a572ef8551ae576189517f89f1",
+  "environment": {
+    "chip": "Apple M5 Pro",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.15",
+    "torch": "2.15.0",
+    "torchvision": "0.29.2",
+    "numpy": "2.5.5",
+    "device": "mps"
+  },
+  "written_at": "2026-12-07T02:34:03+0600",
+  "backbone": "vit_b_16 IMAGENET1K_SWAG_LINEAR_V1 (torchvision)",
+  "backbone_params": 85798656,
+  "extract_seconds_all_splits": 439.6712542499881,
+  "requests": {
+    "none": {
+      "ncm": {
+        "retain_acc": 0.9229999780654907,
+        "head_seconds": 0.010114333999808878
+      },
+      "linear": {
+        "retain_acc": 0.9487000107765198,
+        "head_seconds": 2.2972593750455417
+      }
+    },
+    "0": {
+      "ncm": {
+        "retain_acc": 0.9282222390174866,
+        "head_seconds": 0.009002125007100403,
+        "forget_acc": 0.0
+      },
+      "linear": {
+        "retain_acc": 0.9508888721466064,
+        "head_seconds": 1.1130555419949815,
+        "forget_acc": 0.0
+      },
+      "relearn10_forget_acc": 0.7493333333333333
+    },
+    "1": {
+      "ncm": {
+        "retain_acc": 0.9259999990463257,
+        "head_seconds": 0.007769624993670732,
+        "forget_acc": 0.0
+      },
+      "linear": {
+        "retain_acc": 0.9472222328186035,
+        "head_seconds": 1.106843540968839,
+        "forget_acc": 0.0
+      },
+      "relearn10_forget_acc": 0.7763333333333334
+    },
+    "2": {
+      "ncm": {
+        "retain_acc": 0.93022221326828,
+        "head_seconds": 0.0077625419944524765,
+        "forget_acc": 0.0
+      },
+      "linear": {
+        "retain_acc": 0.9554444551467896,
+        "head_seconds": 1.1133461249992251,
+        "forget_acc": 0.0
+      },
+      "relearn10_forget_acc": 0.6316666666666667
+    },
+    "3": {
+      "ncm": {
+        "retain_acc": 0.9393333196640015,
+        "head_seconds": 0.007824208994861692,
+        "forget_acc": 0.0
+      },
+      "linear": {
+        "retain_acc": 0.9646666646003723,
+        "head_seconds": 1.1070348750217818,
+        "forget_acc": 0.0
+      },
+      "relearn10_forget_acc": 0.5166666666666667
+    },
+    "4": {
+      "ncm": {
+        "retain_acc": 0.925777792930603,
+        "head_seconds": 0.007766000053379685,
+        "forget_acc": 0.0
+      },
+      "linear": {
+        "retain_acc": 0.9509999752044678,
+        "head_seconds": 1.1098371249972843,
+        "forget_acc": 0.0
+      },
+      "relearn10_forget_acc": 0.8530000000000001
+    },
+    "5": {
+      "ncm": {
+        "retain_acc": 0.9336666464805603,
+        "head_seconds": 0.007900999975390732,
+        "forget_acc": 0.0
+      },
+      "linear": {
+        "retain_acc": 0.9587777853012085,
+        "head_seconds": 1.113194832985755,
+        "forget_acc": 0.0
+      },
+      "relearn10_forget_acc": 0.6563333333333333
+    },
+    "6": {
+      "ncm": {
+        "retain_acc": 0.9235555529594421,
+        "head_seconds": 0.007820166007149965,
+        "forget_acc": 0.0
+      },
+      "linear": {
+        "retain_acc": 0.9515555500984192,
+        "head_seconds": 1.1100797500112094,
+        "forget_acc": 0.0
+      },
+      "relearn10_forget_acc": 0.7703333333333333
+    },
+    "7": {
+      "ncm": {
+        "retain_acc": 0.92166668176651,
+        "head_seconds": 0.007870708010159433,
+        "forget_acc": 0.0
+      },
+      "linear": {
+        "retain_acc": 0.9470000267028809,
+        "head_seconds": 1.1097026249626651,
+        "forget_acc": 0.0
+      },
+      "relearn10_forget_acc": 0.8713333333333333
+    },
+    "8": {
+      "ncm": {
+        "retain_acc": 0.9271110892295837,
+        "head_seconds": 0.008085665991529822,
+        "forget_acc": 0.0
+      },
+      "linear": {
+        "retain_acc": 0.9490000009536743,
+        "head_seconds": 1.1095634590019472,
+        "forget_acc": 0.0
+      },
+      "relearn10_forget_acc": 0.8003333333333332
+    },
+    "9": {
+      "ncm": {
+        "retain_acc": 0.925000011920929,
+        "head_seconds": 0.008103250002022833,
+        "forget_acc": 0.0
+      },
+      "linear": {
+        "retain_acc": 0.9502221941947937,
+        "head_seconds": 1.1185854580253363,
+        "forget_acc": 0.0
+      },
+      "relearn10_forget_acc": 0.7263333333333333
+    }
+  }
+}
