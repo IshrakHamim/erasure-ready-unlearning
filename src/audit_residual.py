@@ -188,7 +188,8 @@ def main():
         models = {"S0full": ("mono", s0full), "oracle": ("mono", oracle), "S6": ("mono", s6), "S3": ("sys", un),
                   "gate_S4": ("gate", stale_gate), "gate_S3": ("gate", un.gate)}
         scr_dir = C.CKPT_DIR / f"scratch_S3_seed{a.seed}_del{c}_rep0"
-        if scr_dir.exists() and any(f.name.startswith("gate-") for f in scr_dir.glob("*.pt")):
+        # scratch stores exist for width 1 only (a width-4 config would not find its keys there and would train)
+        if w == 1 and scr_dir.exists() and any(f.name.startswith("gate-") for f in scr_dir.glob("*.pt")):
             scr = ErasureSystem(cfg, pool, Store(scr_dir), log=log); scr.deleted = [c]; rs = scr.build()
             assert rs["slices_trained"] == 0 and not rs["gate_trained"]
             models["S3scr"] = ("sys", scr)
