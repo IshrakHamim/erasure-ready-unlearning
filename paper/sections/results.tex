@@ -30,7 +30,7 @@ values), as do two scratch builds of a class (\MpsScratchPairs{} requests); S0 r
 reproduced their predictions in \OracleIdentical{} of \OracleN.
 
 \subsection{Main comparison}
-Table~\ref{tab:main} compares the systems over all ten deleted classes. S0 keeps \SzeroRetain\% retain accuracy and
+In Table~\ref{tab:main}, S0 keeps \SzeroRetain\% retain accuracy and
 needs \SzeroTTC\,s per request. Random-placement SISA (S1) keeps
 \SoneRetain\% but saves nothing on a class request (\SoneTTC\,s): every shard holds the class and is retrained.
 Under this common recipe, our system S3 is the only exact design that saves time at more than 80\% accuracy: \SthreeRetain\% at \SthreeTTC\,s
@@ -64,7 +64,7 @@ requests---consistent, but far too weak to certify; only the lineage audit flags
 \input{tables/main}
 
 \subsection{Replay cap and slice order}\label{sec:res-tradeoff}
-Table~\ref{tab:tradeoff} shows the two knobs that decide whether a deletion beats a full retrain. Lowering the replay cap from 0.875 to 0.5 cuts the mean
+Two knobs decide whether a deletion beats a full retrain (Table~\ref{tab:tradeoff}). Lowering the replay cap from 0.875 to 0.5 cuts the mean
 TTC from \SthreeCapHighTTC\,s to \SthreeCapMidTTC\,s (\SthreeCapMidSpeedup$\times$ vs.\ S0) for less than a point of
 retain accuracy; 0.3 reaches \SthreeCapLowSpeedup$\times$ at \SthreeCapLowRetain\%, so returns diminish below 0.5. The cost of a request also
 depends on where its class sits (Fig.~\ref{fig:perclass}): a class in the last slice costs only the gate retraining (up to
@@ -98,10 +98,9 @@ on one device (\DsSisaKfiveTTC\,s; \DsSisaKfiveParTTC\,s on five devices).
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.84\columnwidth]{../figs/pareto.pdf}
-\caption{Retain accuracy vs.\ time-to-compliance (mean over classes and seeds; bars: std). The dashed line is S3's
-replay-cap sweep, the dotted line its shard-count sweep ($K=2,3,5$, cap 0.875); the solid line is S0's retrain stopped after 3--35
-epochs (best-validation checkpoint; \BudgetSeeds{} seeds); the open diamond is $K=5$ with patience 3. S2 and
-S5 lie below the plotted range (values in the corner).}\label{fig:pareto}
+\caption{Retain accuracy vs.\ TTC (means over classes and seeds; bars: std). Dashed: S3's replay-cap sweep;
+dotted: its shard-count sweep ($K=2,3,5$); solid: S0's retrain stopped after 3--35 epochs (best-validation
+checkpoint); open diamond: $K=5$ with patience 3. S2 and S5 lie below the plotted range (values in the corner).}\label{fig:pareto}
 \end{figure}
 
 \subsection{Architecture or stopping rule?}\label{sec:res-stop}
@@ -150,11 +149,11 @@ registry, and ten labelled images recover \FrozenRelearnTen\% of $c$ from the fr
 system and its retrained reference alike. Our verdicts concern features learned from the service's own data.
 \emph{Router.} The gate routes \GateRoutingAcc\% of test images correctly (\GateKfiveRoutingAcc\% with $K=5$) at ECE
 \GateECE{} (\GateKfiveECE{} with $K=5$; under-confident from label smoothing; retrained gates at most
-\GateECEAfterMax): its errors, not miscalibration, bound S3's accuracy. A router that is never trained needs no
-retraining and keeps the system exact, but on the stored systems (\RouteSeedPhrase) the best of four such
-routers (max-softmax, max-cosine, energy~\cite{liu2020energy}, lowest entropy) keeps \RouteBestRetain\% (\RouteBestName)
+\GateECEAfterMax): its errors, not miscalibration, bound S3's accuracy. Untrained routers keep the system exact
+without retraining, but on the stored systems (\RouteSeedPhrase) the best of four (max-softmax, max-cosine, energy~\cite{liu2020energy}, lowest entropy) keeps \RouteBestRetain\% (\RouteBestName)
 against the gate's \RouteGateRetain\%, and with $K=5$ \RouteKfiveBestRetain\% against \RouteKfiveGateRetain\%: a
-deletion leaves a one-class specialist whose confidence is always 1, which captures every query.
+one-class specialist left by a deletion (confidence 1) wins every max-softmax or entropy decision, and separately
+trained specialists' cosine and energy scores are not comparable.
 
 \subsection{Request streams}\label{sec:res-streams}
 Measured sequences of five requests (three orders $\times$ three seeds, \SeqRuns{} runs) cost S3 \SeqSthreeCum\,s in total against \SeqSzeroCum\,s for five full retrains of S0 (modelled
