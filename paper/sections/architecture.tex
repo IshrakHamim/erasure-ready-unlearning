@@ -10,13 +10,13 @@
   ctl/.style={-{Latex[length=1.6mm]}, semithick, dashed}]
   \node[comp] (req) {deletion\\request $\mathrm{del}(c)$};
   \node[comp, right=of req, fill=blue!6] (ctrl) {deletion\\controller};
-  \node[comp, right=of ctrl] (ver) {verifier\\(audit, MIA,\\scratch test)};
+  \node[comp, right=of ctrl] (ver) {verifier (audit,\\MIA, scratch test)};
   \node[comp, below=4.5mm of req] (data) {training\\data $D$};
   \node[comp, below=4.5mm of ctrl, fill=blue!6] (place) {placement\\policy};
-  \node[store, right=of place] (reg) {metadata\\registry};
+  \node[store, right=of place, yshift=0.3mm] (reg) {metadata\\registry};
   \node[comp, below=4.5mm of data] (buf) {per-class\\replay buffers};
   \node[comp, below=4.5mm of place, fill=blue!6] (train) {slice trainers\\+ gate trainer};
-  \node[store, right=of train] (cas) {lineage-keyed\\component store};
+  \node[store, right=of train, yshift=-2.6mm] (cas) {lineage-keyed\\component store};
   \node[comp, below=4.5mm of train, fill=green!6] (gate) {gate\\(router)};
   \node[comp, right=of gate, fill=green!6] (spec) {specialist $s$\\(1 of $K$)};
   \node[comp, left=6mm of gate] (query) {query $x$};
@@ -61,22 +61,22 @@ deletions verifiable: a registry of every trained component's lineage and a cont
   }
   \node[n] at (44, -6) {every slice holds \textit{dog}:\\both shards retrain from\\slice 1 (no saving)};
   % (b) class-aware placement
-  \node[h] at (-1, -12.5) {(b) class-aware slices (ours, S3, $K{=}2$)};
-  \node[l] at (9, -16.5) {vehicles};
-  \foreach \i/\t in {0/plane, 1/auto, 2/ship, 3/truck} \node[c] at (13+\i*8, -16.5) {\t};
-  \node[l] at (9, -20.5) {animals};
-  \foreach \i/\t in {0/bird, 1/cat, 2/deer} \node[c] at (13+\i*8, -20.5) {\t};
-  \node[d] (dg) at (37, -20.5) {dog}; \delx{dg}
-  \foreach \i/\t in {4/frog, 5/horse} \node[r] at (13+\i*8, -20.5) {\t};
-  \node[r, minimum width=6mm] at (65.5, -18.5) {gate};
-  \draw[-{Latex[length=1.2mm]}, black!50] (9.5, -23.4) -- node[below, text=black!60, inner sep=1pt] {slice order (training sequence)} (57, -23.4);
-  \node[n] at (70, -18.5) {retrain only\\slices after \textit{dog}\\+ the gate};
+  \node[h] at (-1, -11.5) {(b) class-aware slices (ours, S3, $K{=}2$)};
+  \node[l] at (9, -15.5) {vehicles};
+  \foreach \i/\t in {0/plane, 1/auto, 2/ship, 3/truck} \node[c] at (13+\i*8, -15.5) {\t};
+  \node[l] at (9, -19.5) {animals};
+  \foreach \i/\t in {0/bird, 1/cat, 2/deer} \node[c] at (13+\i*8, -19.5) {\t};
+  \node[d] (dg) at (37, -19.5) {dog}; \delx{dg}
+  \foreach \i/\t in {4/frog, 5/horse} \node[r] at (13+\i*8, -19.5) {\t};
+  \node[r, minimum width=6mm] at (65.5, -17.5) {gate};
+  \draw[-{Latex[length=1.2mm]}, black!50] (9.5, -22.4) -- node[below, text=black!60, inner sep=1pt] {slice order (training sequence)} (57, -22.4);
+  \node[n] at (70, -17.5) {retrain only\\slices after \textit{dog}\\+ the gate};
   % (c) per-class placement
-  \node[h] at (-1, -29.5) {(c) per-class models (ARCANE-style, S5)};
-  \foreach \i/\t in {0/plane, 1/auto, 2/bird, 3/cat, 4/deer} \node[c] at (3+\i*8, -33.5) {\t};
-  \node[d] (dc) at (43, -33.5) {dog}; \delx{dc}
-  \foreach \i/\t in {6/frog, 7/horse, 8/ship, 9/truck} \node[c] at (3+\i*8, -33.5) {\t};
-  \node[n, anchor=north west] at (-1, -35.8) {drop \textit{dog}'s model: no training, but every query runs all ten models};
+  \node[h] at (-1, -27) {(c) per-class models (ARCANE-style, S5)};
+  \foreach \i/\t in {0/plane, 1/auto, 2/bird, 3/cat, 4/deer} \node[c] at (3+\i*8, -31) {\t};
+  \node[d] (dc) at (43, -31) {dog}; \delx{dc}
+  \foreach \i/\t in {6/frog, 7/horse, 8/ship, 9/truck} \node[c] at (3+\i*8, -31) {\t};
+  \node[n, anchor=north west] at (-1, -33.3) {drop \textit{dog}'s model: no training, but every query runs all ten models};
 \end{tikzpicture}
 \caption{What $\mathrm{del}(\textit{dog})$ retrains under each placement policy (CIFAR-10). Boxes: slices with a
 saved checkpoint, or per-class models; orange: retrained without \textit{dog}; crossed: removed; white: reused.}\label{fig:placement}

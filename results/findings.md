@@ -508,3 +508,11 @@ retrained gate.** On the stored K=2 / K=5 systems (rebuilt, nothing trained), me
 gate 86.0 / 77.5%; max-softmax 68.4 / 11.1; max-cosine 51.7 / 21.6; energy 51.0 / 21.3; lowest entropy 72.9 / 11.1.
 At K=5 a deletion leaves a one-class specialist (softmax over one class = 1, entropy 0), which wins every query under
 max-softmax and entropy routing (11.1% = 1/9). Gate retraining is necessary for usable accuracy, not only for exactness.
+F66. **Frozen pretrained backbone (review 3, Q4/W3/W10; 3 seeds, post hoc).** ViT-B/16 SWAG (86 M params, frozen,
+pretrained outside the service; feature extraction of all 60 k CIFAR-10 images 7 min, once). Per-class NCM prototypes
+(positives only) keep 92.8% retain accuracy at ~0 deletion cost; a linear probe retrained without c keeps 95.2% in
+1.1 s. Both beat every from-scratch design (S0 90.4%). Ten-shot relearning on the frozen features recovers 73.8% of c,
+identical for unlearned system and oracle (shared backbone): exactness holds only relative to the service's data; the
+backbone's lineage is outside the registry. The paper's verdicts concern features learned from the service's data.
+Poisson workload detail (S3 p95 vs S0, batching-window numbers, cost-model bias) dropped from the paper text for space
+on 7 Dec; numbers unchanged in F31 / workload results.

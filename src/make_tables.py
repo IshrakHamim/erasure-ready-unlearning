@@ -636,7 +636,7 @@ def review3(macros):
                        key=lambda mo: np.mean([r[mo]["retain_acc"] for d in R for c, r in d["requests"].items() if c != "none"]))
             macros[f"Route{kt}BestName"] = {"msp": "max-softmax", "cosine": "max-cosine", "energy": "energy", "entropy": "entropy"}[best]
             macros[f"Route{kt}BestRetain"] = fmt(np.mean([r[best]["retain_acc"] for d in R for c, r in d["requests"].items() if c != "none"]), 1, True)
-            macros[f"Route{kt}Seeds"] = str(len(R))
+            macros[f"Route{kt}Seeds"] = str(len(R)); macros[f"Route{kt}SeedPhrase"] = words.get(len(R), "")
     # --- frozen pretrained backbone + exact heads (src.frozen_features)
     fz = load("cifar10__frozen__vitb16swag_v1__del-none__s*.json")
     if fz:
@@ -680,6 +680,7 @@ def review3(macros):
             macros[f"RulerMfour{t}"] = fmt(np.mean(get(name, "M4")), 3)
         macros["RulerN"] = str(sum(len(d["requests"]) for d in ru))
         macros["RulerMtwoSsixBelow"] = str(sum(x < 0 for x in get("S6", "M2")))
+        macros["RulerMfourSsixBelowOracle"] = str(sum(a < b for a, b in zip(get("S6", "M4"), get("oracle", "M4"))))
 
 def main():
     S.main()

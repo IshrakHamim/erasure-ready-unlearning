@@ -23,7 +23,7 @@ model retrained from scratch without $c$ (the gold standard). Later additions ar
 \toprule
 ID & Requirement and threshold & Verification \\
 \midrule
-\mbox{\tiny R-ERASE} & After $\mathrm{del}(c)$ no deployed trained component depends on $D_c$ & lineage audit; bitwise equality with a scratch build (CPU); scratch-equivalence test (MPS) \\
+\mbox{\tiny R-ERASE} & After $\mathrm{del}(c)$ no deployed trained component depends on $D_c$ & lineage audit; equality with a scratch build (bitwise or statistical) \\
 \mbox{\tiny R-FORGET} & Forget accuracy $=0$; MIA AUC within $\pm0.05$ of S0 & test images of $c$; confidence-based MIA \\
 \mbox{\tiny R-UTIL} & Retain accuracy $\geq$ S0 $-3$ points & test set without $c$; agreement with S0 \\
 \mbox{\tiny R-TTC} & Time-to-compliance $\leq 0.5\times$ S0 retrain time & end-to-end timer; samples processed \\
