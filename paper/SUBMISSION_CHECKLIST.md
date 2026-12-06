@@ -52,8 +52,9 @@ Draft written 28 Nov (Shift 4); PDF checks re-run 7 Dec (overnight, after the re
 - [ ] No red `[..]` placeholders (`\num{}`), no "??" references, no TODO/REVISIT text in the PDF
       (`pdftotext paper/main.pdf - | grep -nE '\?\?|TODO|REVISIT|\[num'`).
 - [ ] US letter, IEEEtran `conference` class (unchanged).
-- [ ] No stretched columns: `cd paper && tectonic -X compile main.tex 2>&1 | grep -c 'badness 10000'` prints 0. No manual
-      `\vspace` fills remain (both earlier ones were removed when the text changed; checked 7 Dec).
+- [ ] No stretched columns: `cd paper && tectonic -X compile main.tex 2>&1 | grep -c 'badness 10000'` prints 0. One manual break
+      remains: `\newpage` before `\subsection{Architecture or stopping rule?}` (results.tex) ends p. 6's left column there
+      so its slack sits at the column foot (7 Dec). If any text before it changes, remove it and re-check pp. 5-7.
 - [ ] References with more than six authors print "first author et al." (IEEEtran BST control entry at the top of
       refs.bib + \bstctlcite in main.tex, 4 Dec).
 - [ ] IEEE PDF eXpress: probably only for the FINAL version (Feb 2027); not needed for the initial submission unless

@@ -103,6 +103,8 @@ dotted: its shard-count sweep ($K=2,3,5$); solid: S0's retrain stopped after 3--
 checkpoint); open diamond: $K=5$ with patience 3. S2 and S5 lie below the plotted range (values in the corner).}\label{fig:pareto}
 \end{figure}
 
+\newpage% ends the left column of p. 6 here (the heading + 2 lines do not fit): its slack goes to the column foot,
+% not between Table III and the text. Remove if the text before this point changes.
 \subsection{Architecture or stopping rule?}\label{sec:res-stop}
 Early stopping with patience 10 (pre-registered) spends a long tail on the last point; two experiments separate the
 saving of the architecture from that of the recipe. First, the same S0 retrain evaluated after a fixed number of epochs (Fig.~\ref{fig:pareto}, solid

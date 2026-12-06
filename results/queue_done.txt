@@ -154,3 +154,5 @@ env ERASE_DATASET=cifar100c .venv/bin/python -m src.s0_budget --seed 2
 .venv/bin/python -m src.audit_ruler --seed 1
 .venv/bin/python -m src.audit_ruler --seed 2
 .venv/bin/python -m src.s6_noisy --seed 0
+.venv/bin/python -m src.s6_noisy --seed 1
+.venv/bin/python -m src.s6_noisy --seed 2

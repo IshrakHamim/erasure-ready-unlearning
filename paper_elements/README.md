@@ -1,7 +1,9 @@
 # Paper elements (editable copy of the paper)
 
-A self-contained copy of the SysCon 2027 paper for co-authors to edit. Snapshot of commit 031e662
-(2 Dec 2026). `main.pdf` is the compiled result: 8 pages, identical to `paper/main.pdf` at that commit.
+A self-contained copy of the SysCon 2027 paper for co-authors to edit. Regenerated from `paper/` on 7 Dec 2026 by
+`.venv/bin/python -m src.flatten_paper` (rerun it after any change in `paper/`). `main.pdf` is the compiled result:
+8 pages, same text as `paper/main.pdf`. Figures 3-5 here are drawn by `figures/make_figures.py` from the same
+numbers as the repo's `figs/` (unchanged since 2 Dec).
 
 | File | What it is |
 |---|---|

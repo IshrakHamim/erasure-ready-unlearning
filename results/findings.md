@@ -516,3 +516,18 @@ identical for unlearned system and oracle (shared backbone): exactness holds onl
 backbone's lineage is outside the registry. The paper's verdicts concern features learned from the service's data.
 Poisson workload detail (S3 p95 vs S0, batching-window numbers, cost-model bias) dropped from the paper text for space
 on 7 Dec; numbers unchanged in F31 / workload results.
+F67. **RULER M2/M4 (review 3, Q5; 3 seeds, 30 requests, post hoc).** Oracle-free M4 (lower = forget images further from
+retain images in the model's embedding): S6 0.035, below the retrained S0 (0.184) in 30/30, near the never-unlearned
+S0 (0.080); S3 0.218 (concatenated specialist embedding; its exact reference is its bitwise-identical scratch build).
+M2 (oracle-comparative, 0 = oracle level, < 0 residual memorisation): S6 -0.120 (negative in 27/30) vs S0full -0.174.
+Consistent with ten-shot relearning (F57): fine-tuning leaves the class encoded in the features.
+F68. **Noisy clipped fine-tuning in the style of certified unlearning (Koloskova et al. 2025; review 3, W11/Q10; seed 0
+complete, seeds 1-2 running; post hoc, approximate).** Plain SGD lr 0.05, grad-norm clip 1, 5 epochs (T = 3,165 steps),
+Gaussian noise sigma per coordinate per step; 44 s per request. Mean over 10 classes (seed 0):
+sigma 0: retain 90.5%, ten-shot relearning 73.1% (S6/AdamW: 66.5%); 1e-4: 90.4 / 72.8 (eps 4.1e5); 3e-4: 90.4 / 71.3
+(eps 1.4e5); 1e-3: 88.5 / 58.2 (eps 4.1e4); 3e-3: 69.2 / 0.4 (eps 1.4e4). Their Thm 4.1 holds only for
+eps < 3 log(1/delta) = 34.5 (delta 1e-5): needs sigma ~1.2, ~394x the largest tested. Noise lowers the residue only by
+degrading the whole model; no tested setting carries a valid certificate.
+F68 final (7 Dec 05:05, three seeds, 30 requests per sigma): sigma 0: retain 90.2%, relearning 69.6%; 1e-4: 90.3 / 69.3
+(eps 4.0e5); 3e-4: 90.1 / 68.0 (1.3e5); 1e-3: 88.2 / 56.0 (4.0e4); 3e-3: 68.9 / 0.5 (1.3e4). Valid certificate
+(eps < 34.5) needs ~390x the largest sigma tested. Verdict unchanged from seed 0.
