@@ -583,6 +583,91 @@ def review2(macros):
                 macros[f"RefMia{tag}Pairs"] = str(L[key]["n"])
 
 
+def review3(macros):
+    """Stanford review 3 (6 Dec): exact routers without retraining, frozen pretrained backbone, noisy (certified-style)
+    fine-tuning, RULER M2/M4, two stored slice orders, model cost. Every block is skipped while its files are missing."""
+    import numpy as np
+    raw = ROOT / "results" / "raw"
+    load = lambda pat: [json.loads(f.read_text()) for f in sorted(raw.glob(pat))]
+    seed_of = lambda d: int(d["exp_id"].rsplit("__s", 1)[1])
+    words = {1: "one seed", 2: "two seeds", 3: "three seeds"}
+    # --- model cost (MACs per 32x32 image)
+    mc = load("cifar10__modelcost__v1__*.json")
+    if mc:
+        m = mc[0]
+        macros["MacsRtwenty"] = fmt(m["resnet20x1"]["macs"] / 1e6, 0); macros["MacsRtwentyW"] = fmt(m["resnet20x4"]["macs"] / 1e6, 0)
+        macros["MacsRighteen"] = fmt(m["resnet18_cifar"]["macs"] / 1e6, 0)
+        macros["ParamsRighteen"] = fmt(m["resnet18_cifar"]["params"] / 1e6, 1)
+    # --- two stored slice orders (S3T-style): each request is served by the order in which c sits later
+    nat = {(seed_of(d), d["deleted"][0]): d for d in load("cifar10__S3cap875nat__K2sem_cap875_natural__del-*__s*.json") if "deleted" in d}
+    byd = {(seed_of(d), d["deleted"][0]): d for d in load("cifar10__S3cap875by___K2sem_cap875_by_deletion_likelihood__del-*__s*.json") if "deleted" in d}
+    keys = sorted(set(nat) & set(byd))
+    if keys:
+        pick = [min((nat[k], byd[k]), key=lambda d: d["deletion"]["ttc_seconds"]) for k in keys]
+        t = np.array([d["deletion"]["ttc_seconds"] for d in pick])
+        macros["TwoOrderTTC"] = fmt(t.mean(), 0); macros["TwoOrderWorstTTC"] = fmt(t.max(), 0)
+        macros["TwoOrderRetain"] = fmt(np.mean([d["eval"]["gate"]["retain_acc"] for d in pick]), 1, True)
+        macros["TwoOrderPairs"] = str(len(keys))
+        b0 = [json.loads((raw / f"cifar10__{sid}__{cfg}__del-none__s{sd}.json").read_text()).get("store_mb")
+              for sd in sorted({k[0] for k in keys}) for sid, cfg in (("S3cap875nat", "K2sem_cap875_natural"),
+                                                                       ("S3cap875by_", "K2sem_cap875_by_deletion_likelihood"))
+              if (raw / f"cifar10__{sid}__{cfg}__del-none__s{sd}.json").exists()]
+        if b0 and all(x is not None for x in b0):
+            macros["TwoOrderStoreMB"] = fmt(2 * np.mean(b0), 0)
+    # --- exact routing without retraining (src.routing_alt)
+    ra = load("cifar10__routingalt__*__del-none__s*.json")
+    if ra:
+        for tag, kt in (("K2", ""), ("K5", "Kfive")):
+            R = [d for d in ra if f"__{tag}_v1__" in d["exp_id"]]
+            if not R:
+                continue
+            for mode, mt in (("gate", "Gate"), ("msp", "Msp"), ("cosine", "Cos"), ("energy", "Energy"), ("entropy", "Ent")):
+                v = [r[mode]["retain_acc"] for d in R for c, r in d["requests"].items() if c != "none"]
+                macros[f"Route{kt}{mt}Retain"] = fmt(np.mean(v), 1, True)
+            best = max(("msp", "cosine", "energy", "entropy"),
+                       key=lambda mo: np.mean([r[mo]["retain_acc"] for d in R for c, r in d["requests"].items() if c != "none"]))
+            macros[f"Route{kt}BestName"] = {"msp": "max-softmax", "cosine": "max-cosine", "energy": "energy", "entropy": "entropy"}[best]
+            macros[f"Route{kt}Seeds"] = str(len(R))
+    # --- frozen pretrained backbone + exact heads (src.frozen_features)
+    fz = load("cifar10__frozen__vitb16swag_v1__del-none__s*.json")
+    if fz:
+        dels = lambda key: [r[key] for d in fz for c, r in d["requests"].items() if c != "none"]
+        macros["FrozenNcmRetain"] = fmt(np.mean([x["retain_acc"] for x in dels("ncm")]), 1, True)
+        macros["FrozenLinRetain"] = fmt(np.mean([x["retain_acc"] for x in dels("linear")]), 1, True)
+        macros["FrozenLinTTC"] = fmt(np.mean([x["head_seconds"] for x in dels("linear")]), 1)
+        macros["FrozenRelearnTen"] = fmt(np.mean([r["relearn10_forget_acc"] for d in fz for c, r in d["requests"].items() if c != "none"]), 1, True)
+        macros["FrozenExtractMin"] = fmt(fz[0]["extract_seconds_all_splits"] / 60, 0)
+        macros["FrozenParams"] = fmt(fz[0]["backbone_params"] / 1e6, 0)
+        macros["FrozenSeedPhrase"] = words.get(len(fz), "")
+    # --- noisy (certified-style) fine-tuning (src.s6_noisy)
+    nz = [d for d in load("cifar10__S6noisy__*__del-*__s*.json") if "deleted" in d]
+    if nz:
+        sig = sorted({d["sigma"] for d in nz})
+        names = {0.0: "Zero", 1e-4: "A", 3e-4: "B", 1e-3: "C", 3e-3: "D"}
+        for sg in sig:
+            g = [d for d in nz if d["sigma"] == sg]; t = names.get(sg, None)
+            if t is None:
+                continue
+            macros[f"Noisy{t}Retain"] = fmt(np.mean([d["eval"]["gate"]["retain_acc"] for d in g]), 1, True)
+            macros[f"Noisy{t}Relearn"] = fmt(np.mean([d["residual"]["relearn10_forget_acc"] for d in g]), 1, True)
+            macros[f"Noisy{t}N"] = str(len(g))
+            if sg > 0:
+                e = np.mean([d["certificate"]["eps_implied"] for d in g])
+                macros[f"Noisy{t}Eps"] = fmt(e, 0) if e < 1e5 else f"{e:.1e}"
+        macros["NoisyTTC"] = fmt(np.mean([d["deletion"]["ttc_seconds"] for d in nz]), 0)
+        macros["NoisyEpsValid"] = fmt(3 * np.log(1e5), 1)
+        macros["NoisySeedPhrase"] = words.get(len({seed_of(d) for d in nz}), "")
+    # --- RULER M2 / M4 (src.audit_ruler)
+    ru = load("cifar10__auditruler__v1__del-none__s*.json")
+    if ru:
+        get = lambda name, k: [r[name][k] for d in ru for r in d["requests"].values() if k in r.get(name, {})]
+        for name, t in (("S6", "Ssix"), ("S0full", "Full")):
+            macros[f"RulerMtwo{t}"] = fmt(np.mean(get(name, "M2")), 3)
+        for name, t in (("S6", "Ssix"), ("S0full", "Full"), ("oracle", "Oracle"), ("S3", "Sthree")):
+            macros[f"RulerMfour{t}"] = fmt(np.mean(get(name, "M4")), 3)
+        macros["RulerN"] = str(sum(len(d["requests"]) for d in ru))
+        macros["RulerMtwoSsixBelow"] = str(sum(x < 0 for x in get("S6", "M2")))
+
 def main():
     S.main()
     GEN.mkdir(parents=True, exist_ok=True); TAB.mkdir(parents=True, exist_ok=True)
@@ -666,6 +751,7 @@ def main():
     mia_paired(macros)
     residual_audit(macros)
     review2(macros)
+    review3(macros)
     design_space(macros, s0_ttc)
     p1a(macros)
     exactness(macros)
