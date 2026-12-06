@@ -495,3 +495,8 @@ F63 final (6 Dec 05:15, three seeds, 30 requests): S3w4 1106 s at 88.1% vs S0w4 
 2 slow retrains [seed 0 class 3, seed 2 class 2; 46.7 / 50.4 s/epoch vs median ~34.5; no rest or queue overlap inside
 them, checked against the job logs] rescaled to the median epoch time; S3 slower on 6/30). Stopped S0w4 (30 epochs,
 1079 s) 92.6%, more accurate in 30/30; gap 4.5 points (2.8 at ResNet-20). Verdict holds at 16x parameters.
+F64. **Residual audit at ResNet-20x4 (seed 2 so far, post hoc, review 2): fine-tuning leaks MORE at larger width.**
+Ten labelled images recover 80.6% of c from S6's features (ResNet-20: 66.5%) vs 6.8% for the width-4 oracle (higher
+10/10); S0full 85.6%. Embedding MIA S6 0.562 vs oracle 0.493 (S0full 0.560). S6w4 TTC 168 s at 93.4% retain. A bigger
+model keeps more of the deleted class under fine-tuning; the approximate-vs-exact gap does not close with scale.
+Seeds 0-1 rerunning (bug: width-1 scratch stores were rebuilt with the width-4 config; fixed 2d42108).

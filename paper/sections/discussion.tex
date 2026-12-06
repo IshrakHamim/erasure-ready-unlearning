@@ -8,8 +8,8 @@ set its stopping rule from the deadline; on CIFAR-10 this matched or beat every 
 five-request streams. (3) Below that deadline, use class-aware placement with small shards ($K=5$, short stopping
 rule), a low replay cap and the most likely classes last; the cap, not the mean, bounds the worst case
 (Table~\ref{tab:tradeoff}). (4) With many classes per shard, slice chains and replay erase the saving (20
-superclasses); add shards rather than slices. Random placement never saves on class requests. Whatever the
-placement, retrain the router on every request: no accuracy or routing check reveals a stale one.
+superclasses); add shards rather than slices. Whatever the placement, retrain the router on every request:
+no accuracy or routing check reveals a stale one.
 
 \emph{Threats to validity.} Our data are small images (CIFAR-10 and the 20 CIFAR-100 superclasses) with ResNet-20
 and a four times wider check that confirms the verdict (Section~\ref{sec:res-robust}); larger backbones, higher resolutions and other domains are
@@ -17,7 +17,7 @@ untested, and with more classes per shard, slice chains and replay grow, as the 
 from one laptop GPU (Apple M5 Pro, PyTorch MPS), so we also report training FLOPs; parallel training of shards is
 analysed, not measured. GPU bitwise equality (three seeds, one software stack) relied on observed determinism;
 elsewhere the scratch-vs-scratch criterion applies. ARCANE was reimplemented without official code and its objective
-collapsed despite a fixed centre, bias-free layers and no batch normalisation, so S5 measures our reimplementation;
-the rotation variant shows what a stronger one-class learner changes. Placement used class names; the balanced and
+collapsed despite a fixed centre, bias-free layers and no batch normalisation; the rotation variant bounds what a
+stronger one-class learner changes. Placement used class names; the balanced and
 pair-split groupings show the cost of a weaker taxonomy. Requests are class-level only; sample-level requests would
 retrain from the class's slice, which our cost model covers but we did not measure.
