@@ -1,7 +1,7 @@
 \begin{abstract}
 A deep learning service that must honour right-to-erasure requests needs an architecture in which deleting a whole
-class is complete, fast and verifiable. We treat the placement of classes into shards and slices as the central
-design decision. Our reference architecture stores every model in a lineage-keyed component store under the data it
+class is complete, fast and verifiable. How classes are placed into shards and slices determines what such a deletion
+costs. Our reference architecture stores every model in a lineage-keyed component store under the data it
 was trained on, so a deletion is a rebuild through the store and exactness becomes testable. We define requirements
 and a verification procedure (lineage audit, comparison with a from-scratch build, forget/retain accuracy, membership
 inference, residual audit) and compare, under one recipe and cost accounting on CIFAR-10 (all ten classes, three

@@ -18,9 +18,8 @@ class-aware sequential slicing with replay and a gating router for this setting;
 router was never retrained, so the system was not exact, savings were computed per slice, and no other unlearning
 architecture was compared.
 
-This paper treats class-level erasure as a \emph{system requirement} and the placement of classes as the central
-design decision. We do not claim that class-disjoint placement is algorithmically deep; we claim that it has
-measurable, non-obvious system consequences that an engineer choosing an erasure-capable architecture needs to see:
+We study how the placement of classes into shards and slices governs the cost, accuracy and verifiability of class
+deletion. The mechanism is simple; its consequences are measurable and often counter-intuitive. Our contributions:
 \begin{itemize}
 \item \textbf{C1 Architecture.} A reference architecture for an erasure-capable classification service
 (Section~\ref{sec:arch}) whose key component is a \emph{lineage-keyed component store}: every model and the router are
