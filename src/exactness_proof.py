@@ -18,7 +18,6 @@ Usage: ERASE_DEVICE=cpu .venv/bin/python -m src.exactness_proof [--classes 0,5] 
 """
 import argparse
 import copy
-import json
 import os
 import time
 

@@ -1,9 +1,9 @@
-"""Oracle models for the residual audit (Stanford-review follow-up, 4 Dec): S0 retrained from scratch without class c,
+"""Oracle models for the residual audit: S0 retrained from scratch without class c,
 WITH its checkpoint kept (run_s0 kept only the all-class base model, which S6 starts from).
 
 Same code path, recipe and derived seeds as run_s0 (train_mono), so each model is a re-run of the S0 retrain already
 reported. The script also compares its test predictions with those recorded by run_s0 (results/raw/..S0..): equal
-predictions mean the MPS training was reproducible across days (25-27 Nov -> today), a second determinism check.
+predictions mean the MPS training was reproducible across days (a re-run days after run_s0), a second determinism check.
 CIFAR-10 only. The timing is not used anywhere (TTC comes from run_s0).
 
 Usage: .venv/bin/python -m src.audit_oracle --seed 0 [--classes all]

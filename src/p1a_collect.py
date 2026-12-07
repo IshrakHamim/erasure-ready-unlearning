@@ -1,4 +1,4 @@
-"""P1A: parse the ORIGINAL code's logs (commit f8b5c9f run on the M5 Pro by scripts/p1a_repro.sh) into
+"""Reproduction of the original paper: parse the ORIGINAL code's logs (commit f8b5c9f run on the M5 Pro by scripts/p1a_repro.sh) into
 results/raw/p1a__f8b5c9f__K<k>R<r>__del-<cls>__s0.json, and copy the logs to results/logs/.
 Every number is read from the original pipeline's own printed output (regex), never typed by hand.
 Usage: .venv/bin/python -m src.p1a_collect 2 5 dog [solo]

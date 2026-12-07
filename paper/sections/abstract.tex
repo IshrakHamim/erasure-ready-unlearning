@@ -1,17 +1,17 @@
 \begin{abstract}
 A deep learning service that must honour right-to-erasure requests needs an architecture in which deleting a whole
 class is complete, fast and verifiable. How classes are placed into shards and slices determines what such a deletion
-costs. Our reference architecture stores every model in a lineage-keyed component store under the data it
-was trained on, so a deletion is a rebuild through the store and exactness becomes testable. We define requirements
-and a verification procedure (lineage audit, from-scratch comparison, forgetting, membership inference, residual
-audit) and compare, under one recipe and cost accounting on CIFAR-10 (all ten classes, three
-seeds), monolithic retraining, SISA with random placement, class-aware sequential slicing with replay and a router
-(ours), per-class placement and approximate fine-tuning. For every class the unlearned system is bitwise identical to
-a from-scratch build (on deterministic CPU kernels at reduced scale; observed on the GPU for \MpsSeedPhrase).
-Class-aware placement answers requests faster than retraining (\SthreeSpeedup$\times$ at \SthreeRetain\% to
-\DsKfiveSpeedup$\times$ at \DsKfiveRetain\% retain accuracy, vs.\ \SzeroRetain\%), but a monolithic retrain stopped at
-the same time budget is at least as accurate except under the tightest deadline (\TightFracSzero\% of a full
-retrain), also with a four times wider backbone: placement trades accuracy for time at about the rate of early stopping, and on the 20 superclasses of
+costs. Our reference architecture stores every model in a lineage-keyed component store under the data it was trained
+on, so a deletion is a rebuild through the store and exactness becomes testable. We define requirements and a
+verification procedure (lineage audit, from-scratch comparison, forgetting, membership inference, residual audit) and
+compare, under one recipe and cost accounting on CIFAR-10 (all ten classes, three seeds), monolithic retraining, SISA
+with random placement, class-aware sequential slicing with replay and a router (ours), per-class placement and
+approximate fine-tuning. For every class the unlearned system is bitwise identical to a from-scratch build (on
+deterministic CPU kernels at reduced scale; observed on the GPU for \MpsSeedPhrase). Class-aware placement answers
+requests faster than retraining (\SthreeSpeedup$\times$ at \SthreeRetain\% to \DsKfiveSpeedup$\times$ at
+\DsKfiveRetain\% retain accuracy, vs.\ \SzeroRetain\%), but a monolithic retrain stopped at the same time budget is at
+least as accurate except under the tightest deadline (\TightFracSzero\% of a full retrain), also with a four times
+wider backbone: placement trades accuracy for time at about the rate of early stopping, and on the 20 superclasses of
 CIFAR-100 it is no faster than a full retrain. Random placement saves nothing on class requests; fine-tuning is fast
 and accurate but fails a lineage audit, and ten labelled images recover \RelearnTenSsix\% of the deleted class from
 its features (\RelearnTenOracle\% after a true retrain). Three evaluation pitfalls changed our conclusions: per-slice

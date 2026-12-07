@@ -9,11 +9,9 @@ A deletion rebuild reuses all stored components whose lineage excludes the class
 Usage: .venv/bin/python -m src.run_s3 --seed 0 [--replay-cap 0.875] [--slice-order natural|by_deletion_likelihood] [--classes all]
 """
 import argparse
-import time
 
 import numpy as np
 import torch
-import torch.nn.functional as F
 
 from src import common as C
 from src.system import ErasureSystem, Pool, Recipe, Store, SystemConfig

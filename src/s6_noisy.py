@@ -1,4 +1,4 @@
-"""Noisy fine-tuning in the style of certified unlearning (Koloskova et al., ICML 2025; review 3, Q10). APPROXIMATE.
+"""Noisy fine-tuning in the style of certified unlearning (Koloskova et al., ICML 2025). APPROXIMATE.
 
 Starting from the S0 model trained on all classes (as S6), the deleted class's head row is removed and the model is
 fine-tuned on retain data with the gradient-clipping update of Koloskova et al. (Eq. 3):

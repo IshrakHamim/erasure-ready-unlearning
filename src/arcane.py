@@ -8,7 +8,7 @@ Reproduced components (Sec. 3 of the ARCANE paper):
   - training-state saving over m blocks (state saved after every block; --blocks m).
 Not reproduced: representative data selection (joint entropy) and erasure-probability sorting. Both act on
 single-sample requests inside a class; a class-level request removes the whole sub-model, so neither changes TTC here.
-Choices the paper leaves open (DECISIONS.md, 25 Nov):
+Choices the paper leaves open:
   - backbone = the same ResNet-20 trunk as every other system, with bias-free affine-free BatchNorm and a bias-free
     64->32 projection (Ruff et al. 2018: bias terms allow the trivial collapsed solution);
   - r_i: the paper says "the average of the representations of samples in one batch"; a per-batch moving centre
@@ -19,7 +19,7 @@ Optional calibrated variant (NOT part of ARCANE, labelled 'cal'): each score is 
 validation score on its own class; uses only class-i data, so exactness is unaffected.
 Class deletion = drop sub-model f_c from the ensemble (no training). No trained component saw c afterwards -> exact.
 
-Variant 'rot' (Stanford review 2, 4 Dec; NOT ARCANE's objective, a stronger per-class one-class learner): each f_i is a
+Variant 'rot' (NOT ARCANE's objective, a stronger per-class one-class learner): each f_i is a
 rotation classifier trained on the four rotations (0/90/180/270 deg) of class-i images only (Golan & El-Yaniv,
 NeurIPS 2018; Hendrycks et al., NeurIPS 2019). Normality = mean log-probability of the correct rotation over the four
 rotations; anomaly score = its negative, aggregated by the lowest score as above. A supervised pretext task has no

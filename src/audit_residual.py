@@ -1,7 +1,7 @@
-"""Residual audit beyond output-level tests (Stanford agentic review follow-up, 4 Dec 2026).
+"""Residual audit beyond output-level tests.
 
-The review asked for representation-level checks (in the spirit of RULER, arXiv 2605.27569), a relearning-style audit
-(in the spirit of SFRA, arXiv 2609.02018) and stronger membership inference than max-confidence. For each (seed, deleted
+Adds representation-level checks (in the spirit of RULER, arXiv 2605.27569), a relearning-style audit (in the spirit
+of SFRA, arXiv 2609.02018) and stronger membership inference than max-confidence. For each (seed, deleted
 class c) this script measures, on the same images, for:
   S0full   monolith trained on all classes (positive control: it saw c)
   oracle   monolith retrained without c (src.audit_oracle; the exact reference for S0/S6)
@@ -22,7 +22,7 @@ Writes results/raw/cifar10__audit__residual_v1__del-<c>__s<seed>.json and the em
 checkpoints/audit/ for the noise-floor comparison in src.audit_summary.
 
 Usage: .venv/bin/python -m src.audit_residual --seed 0 [--classes all] [--width 4]
---width 4 (review 2, scale study): the same audit on ResNet-20x4 monoliths (src.scale_s0: base + oracle_del*.pt) and
+--width 4 (scale study): the same audit on ResNet-20x4 monoliths (src.scale_s0: base + oracle_del*.pt) and
 the S3 width-4 store; S6 is the same fine-tune applied to the width-4 base (its TTC is recorded).
 """
 import argparse

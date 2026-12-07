@@ -1,4 +1,4 @@
-"""Reference-model membership inference (review 2, Q2: "shadow-model attacks"); CPU only, reads results/raw.
+"""Reference-model membership inference (shadow/reference-model attack); CPU only, reads results/raw.
 
 Offline per-example-calibrated attack in the style of LiRA (Carlini et al., IEEE S&P 2022, offline variant with a
 global variance): for each candidate image x (1000 training images of the deleted class c = members, its 1000 test

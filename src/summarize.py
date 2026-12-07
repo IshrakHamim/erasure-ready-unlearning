@@ -76,7 +76,7 @@ def deletion_rows(R):
             s0_pred[(seed, dele)] = np.asarray(d["eval"]["gate"].get("pred", []))
     for eid, d in R.items():
         system, cfg, dele, seed = parse_id(eid)
-        if dele not in CLASSES or system.endswith("scratch") or system.startswith("seq") or system in ("S0budget", "S0oracle", "audit", "S6noisy"):  # audit-only records (4 Dec): no eval block
+        if dele not in CLASSES or system.endswith("scratch") or system.startswith("seq") or system in ("S0budget", "S0oracle", "audit", "S6noisy"):  # audit-only records: no eval block
             continue
         c = CLASSES.index(dele)
         dep = d.get("deletion", {})
@@ -118,7 +118,7 @@ def deletion_rows(R):
                          float(all(c not in v for k, v in (audit or {}).items() if k != "gate"))})
     df = pd.DataFrame(rows)
     # S4 reuses S3's store, so its measured TTC is a cache hit (seeds 1-2) or an independent rebuild (seed 0). Like S2,
-    # its cost is S3's measured specialist work for the same (seed, class) without the gate retrain (DECISIONS 26 Nov).
+    # its cost is S3's measured specialist work for the same (seed, class) without the gate retrain.
     s3 = df[(df.system == "S3cap875nat") & (df["mode"] == "gate")].set_index(["seed", "deleted"])
     m4 = df.system == "S4cap875"
     for i in df.index[m4]:

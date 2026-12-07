@@ -5,7 +5,7 @@ one ResNet-20 per shard; aggregation = mean of the shards' softmax outputs (labe
 Whole-class deletion: every shard holds samples of class c, so every shard is retrained without c.
 Slices: R = 1. Under random placement every slice of every shard contains class c, so slice checkpoints give no
 saving for a class-level request (retraining restarts at slice 0) and R > 1 only adds training cost; R = 1 is
-SISA's most favourable setting for this workload (DECISIONS.md, 25 Nov).
+SISA's most favourable setting for this workload.
 Components are lineage-keyed (seed, K, shard, remaining classes) in a content-addressed store, as in src/system.py,
 so the deletion rebuild equals a from-scratch build on D \\ D_c (exact).
 

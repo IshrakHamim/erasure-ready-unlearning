@@ -107,7 +107,7 @@ def main():
     orc = sorted(C.RESULTS_RAW.glob("cifar10__S0oracle__*.json"))
     if orc:
         ag = [json.loads(f.read_text())["test_pred_agreement_with_reference"] for f in orc]
-        out.append(f"Oracle re-runs vs run_s0 (25-27 Nov) test predictions: identical in {sum(a == 1.0 for a in ag)}/{len(ag)}, "
+        out.append(f"Oracle re-runs vs run_s0 test predictions: identical in {sum(a == 1.0 for a in ag)}/{len(ag)}, "
                    f"min agreement {min(ag):.4f}.")
     (C.ROOT / "results" / "residual_audit.md").write_text("\n".join(out) + "\n")
     print("\n".join(out))

@@ -1,4 +1,4 @@
-"""Weight-level exactness on MPS (C3, F21/F36): scratch S3 store vs the S3 store that served the deletion.
+"""Weight-level exactness on MPS: scratch S3 store vs the S3 store that served the deletion.
 
 The store is content-addressed by lineage hash, so a component the scratch build trained and the component the unlearned
 system deploys share one file name. For every scratch_S3_seed{s}_del{c}_rep{r} store, compare each checkpoint's state
@@ -38,7 +38,7 @@ def main():
            "|---|---|---|---|---|---|---|---|"]
     out += [f"| {s} | {n} | {r} | {k} | {m} | {nv:,} | {nd} | {mx:g} |" for s, n, r, k, m, nv, nd, mx in rows]
     (C.ROOT / "results" / "mps_weight_check.md").write_text("\n".join(out) + "\n")
-    # machine-readable copy for make_tables (all seeds; 4 Dec: seeds 1-2 added)
+    # machine-readable copy for make_tables (all seeds)
     import json
     (C.RESULTS_RAW / "mps_weight_check__all.json").write_text(json.dumps(
         {"rows": [{"seed": s, "deleted": n, "rep": r, "components": k, "missing": m, "values": nv, "differing": nd,

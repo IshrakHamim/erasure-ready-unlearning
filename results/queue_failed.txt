@@ -1,5 +1,0 @@
-2026-11-28 04:23 rc=-15 .venv/bin/python -m src.sisa_random --seed 2 --shards 5
-2026-11-28 04:23 NOTE: the rc!=0 above was a manual kill to reorder the queue (s0_budget seeds first), not a failure
-2026-12-06 06:18 rc=1 .venv/bin/python -m src.audit_residual --seed 0 --width 4
-2026-12-06 06:19 rc=-15 .venv/bin/python -m src.audit_residual --seed 1 --width 4
-2026-12-06 06:19 NOTE: the two audit_residual --width 4 failures (seed 0 rc=1, seed 1 killed) were a bug: width-1 scratch stores were rebuilt with a width-4 config (trained instead of loading). Fixed in src/audit_residual.py; jobs rerun.

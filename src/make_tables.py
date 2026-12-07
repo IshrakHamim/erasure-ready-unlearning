@@ -46,7 +46,7 @@ def base_store_mb(sid, cfg, bench_row):
 
 
 def availability(macros):
-    """Degraded mode during a rebuild (F15): only the shards that never held c serve; seed 0."""
+    """Degraded mode during a rebuild: only the shards that never held c serve; seed 0."""
     f = ROOT / "results" / "raw" / "cifar10__availability__S3cap875nat__del-all__s0.json"
     if not f.exists():
         return
@@ -61,7 +61,7 @@ def availability(macros):
 def ttc_check(g, s0):
     """Pre-registered R-TTC: mean TTC <= 0.5x S0 in wall-clock time AND in samples processed. 'fail$^\\dagger$' marks a
     row that passes when training FLOPs replace samples (post-hoc: samples count a 16x16 gate image like a
-    specialist image; DECISIONS 28 Nov)."""
+    specialist image)."""
     wall = g.ttc_s_mean <= 0.5 * float(s0.ttc_s_mean.iloc[0])
     samp = g.samples_mean <= 0.5 * float(s0.samples_mean.iloc[0])
     flop = g.train_pflop_mean <= 0.5 * float(s0.train_pflop_mean.iloc[0])
@@ -115,7 +115,7 @@ def s0_budget(G, macros, raw=None):
 
 
 def stopping_rule(macros):
-    """F51: the same shorter stopping rule (patience 3) for S0 and S3, on the seeds both have."""
+    """The same shorter stopping rule (patience 3) for S0 and S3, on the seeds both have."""
     D = pd.read_csv(ROOT / "results" / "summary_deletions.csv")
     D = D[D["mode"] == "gate"]
     a, b = D[D.system == "S0p3"], D[D.system == "S3cap875natp3"]
@@ -184,7 +184,7 @@ def seq_budget(macros):
 
 
 def tight_deadline(macros):
-    """F54: S3 K=5 patience 3 vs S0 stopped after 1-4 epochs, paired by (seed, deleted class) on the seeds both have.
+    """S3 K=5 patience 3 vs S0 stopped after 1-4 epochs, paired by (seed, deleted class) on the seeds both have.
     E = largest budget whose mean TTC does not exceed S3's; 'Next' = one epoch more."""
     raw = ROOT / "results" / "raw"
     P = {}
@@ -220,7 +220,7 @@ def tight_deadline(macros):
 
 
 def cifar100(macros):
-    """Generality check (DECISIONS 29 Nov): CIFAR-100 with 20 superclasses, S3 K=2 vs S0 (full schedule) vs S0 stopped
+    """Generality check: CIFAR-100 with 20 superclasses, S3 K=2 vs S0 (full schedule) vs S0 stopped
     at an epoch budget, paired by (seed, deleted class). Macros prefixed Cc (no digits allowed in macro names)."""
     raw = ROOT / "results" / "raw"
     def dels(sysn, cfg):
@@ -447,7 +447,7 @@ def streams(macros, s0_ttc):
 
 
 def residual_audit(macros):
-    """Residual audit beyond outputs (src.audit_residual; Stanford-review follow-up, 4 Dec): few-shot head-only
+    """Residual audit beyond outputs (src.audit_residual): few-shot head-only
     relearning, embedding MIA and CKA for S0full / oracle / S6 / S3 / S3 scratch / stale vs retrained gate."""
     import numpy as np
     R = [json.loads(f.read_text()) for f in sorted((ROOT / "results" / "raw").glob("cifar10__audit__residual_v1__*.json"))]
@@ -476,12 +476,12 @@ def residual_audit(macros):
     ident = [d["S3_vs_scratch_embeddings_identical"] for d in R if "S3_vs_scratch_embeddings_identical" in d]
     macros["AuditScratchIdentical"] = str(sum(ident)); macros["AuditScratchPairs"] = str(len(ident))
     orc = [json.loads(f.read_text()) for f in sorted((ROOT / "results" / "raw").glob("cifar10__S0oracle__*.json"))]
-    if orc:  # S0 retrains repeated on 4 Dec vs the run_s0 predictions of 25-27 Nov (cross-day MPS determinism)
+    if orc:  # S0 retrains repeated days later vs the run_s0 predictions (cross-day MPS determinism)
         macros["OracleN"] = str(len(orc)); macros["OracleIdentical"] = str(sum(d["test_pred_identical"] for d in orc))
 
 
-def review2(macros):
-    """Stanford review 2 (ICML framing, 4 Dec): scale study (ResNet-20x4), rotation one-class per-class baseline,
+def robustness_checks(macros):
+    """Scale study (ResNet-20x4), rotation one-class per-class baseline,
     adversarial pair-split placement, router calibration and the reference-model MIA. Every block is skipped while
     its raw files are missing; pooled seeds are those complete for every system the block compares."""
     raw = ROOT / "results" / "raw"
@@ -583,8 +583,8 @@ def review2(macros):
                 macros[f"RefMia{tag}Pairs"] = str(L[key]["n"])
 
 
-def review3(macros):
-    """Stanford review 3 (6 Dec): exact routers without retraining, frozen pretrained backbone, noisy (certified-style)
+def design_alternatives(macros):
+    """Exact routers without retraining, frozen pretrained backbone, noisy (certified-style)
     fine-tuning, RULER M2/M4, two stored slice orders, model cost. Every block is skipped while its files are missing."""
     import numpy as np
     raw = ROOT / "results" / "raw"
@@ -654,7 +654,7 @@ def review3(macros):
         sig = sorted({d["sigma"] for d in nz})
         names = {0.0: "Zero", 1e-4: "A", 3e-4: "B", 1e-3: "C", 3e-3: "D"}
         for sg in sig:
-            g = [d for d in nz if d["sigma"] == sg]; t = names.get(sg, None)
+            g = [d for d in nz if d["sigma"] == sg]; t = names.get(sg)
             if t is None:
                 continue
             macros[f"Noisy{t}Retain"] = fmt(np.mean([d["eval"]["gate"]["retain_acc"] for d in g]), 1, True)
@@ -670,7 +670,7 @@ def review3(macros):
         if req:
             macros["NoisySigmaValid"] = fmt(np.mean(req), 1)
             macros["NoisySigmaFactor"] = fmt(np.mean(req) / max(sig), 0)
-            macros["NoisyMaxSigma"] = f"$3\\cdot10^{{-3}}$" if max(sig) == 3e-3 else f"{max(sig):g}"
+            macros["NoisyMaxSigma"] = "$3\\cdot10^{-3}$" if max(sig) == 3e-3 else f"{max(sig):g}"
         macros["NoisySeedPhrase"] = words.get(len({seed_of(d) for d in nz}), "")
     # --- RULER M2 / M4 (src.audit_ruler)
     ru = load("cifar10__auditruler__v1__del-none__s*.json")
@@ -766,8 +766,8 @@ def main():
     streams(macros, s0_ttc)
     mia_paired(macros)
     residual_audit(macros)
-    review2(macros)
-    review3(macros)
+    robustness_checks(macros)
+    design_alternatives(macros)
     design_space(macros, s0_ttc)
     p1a(macros)
     exactness(macros)

@@ -1,4 +1,4 @@
-"""RULER metrics M2 / M4 (Cosma & Finke, arXiv:2605.27569; review 3, Q5) for class deletion. Post hoc.
+"""RULER metrics M2 / M4 (Cosma & Finke, arXiv:2605.27569) for class deletion. Post hoc.
 
 Definitions (RULER Sec. 3-4): h = L2-normalised penultimate embedding; sim_{a,b}(x) = h_a(x)^T h_b(x).
   M1 = mean_{x in D_f} sim_{u,r}(x);  M2 = M1 - median_{x in D_r'} sim_{u,r}(x)   (D_r' = 500 retain records, seed 42)

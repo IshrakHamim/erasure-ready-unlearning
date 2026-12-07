@@ -83,7 +83,7 @@ def pareto(G):
         r = B.iloc[(B.ttc - 245).abs().argmin()]
         ax.annotate("S0 stopped early", (r.ttc, 100 * r.ret), xytext=(-2, 5), ha="right", textcoords="offset points",
                     color=INK2, fontsize=6)
-    p3 = G[G.system == "S3cap875natK5semp3"]  # F54: K=5 with patience 3, the tight-deadline point
+    p3 = G[G.system == "S3cap875natK5semp3"]  # K=5 with patience 3, the tight-deadline point
     if len(p3):
         g = p3.iloc[0]
         ax.plot(g.ttc_s_mean, 100 * g.retain_acc_mean, marker="D", ms=3.5, mfc="white", mec="#eda100", ls="", zorder=3)

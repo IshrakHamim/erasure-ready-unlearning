@@ -1,7 +1,7 @@
 """Shared utilities: data/splits, model zoo, training with early stopping, evaluation,
 experiment ids, result files, timing and hardware-independent cost counters.
 
-Design rules (PROMPT.md):
+Design rules:
 - CIFAR is held in memory as uint8 tensors on the device; augmentation (random crop + flip) runs on-device.
 - Splits use a fixed split seed, independent of the training seed.
 - Training obeys results/PAUSE: checked at every epoch end -> resumable checkpoint, then PauseRequested.
@@ -10,7 +10,6 @@ Design rules (PROMPT.md):
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import pickle
@@ -18,7 +17,7 @@ import platform
 import subprocess
 import sys
 import time
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, asdict
 from pathlib import Path
 
 import numpy as np
@@ -31,13 +30,13 @@ DATA_DIR = ROOT / "data"
 RESULTS_RAW = ROOT / "results" / "raw"
 CKPT_DIR = ROOT / "checkpoints"
 PAUSE_FILE = ROOT / "results" / "PAUSE"
-COOLDOWN_FILE = ROOT / "results" / "COOLDOWN"  # thermal rest, requested by scripts/cooldown.sh every WORK_H hours
+COOLDOWN_FILE = ROOT / "results" / "COOLDOWN"  # optional thermal rest between experiments (see run_queue)
 
 
 def cooldown_wait():
     """Thermal rest at a SAFE point (between experiments, never inside a timed deletion, so TTC stays clean).
     results/COOLDOWN holds REST_MIN=<m>; the first process that reaches a safe point starts the rest (adds REST_UNTIL),
-    sleeps until then, and removes the file. Never raises; PAUSE (shift end) cuts the rest short."""
+    sleeps until then, and removes the file. Never raises; PAUSE cuts the rest short."""
     try:
         if not COOLDOWN_FILE.exists():
             return
@@ -59,7 +58,7 @@ CIFAR100_COARSE = ["aquatic_mammals", "fish", "flowers", "food_containers", "fru
                    "large_man-made_outdoor_things", "large_natural_outdoor_scenes", "large_omnivores_and_herbivores",
                    "medium_mammals", "non-insect_invertebrates", "people", "reptiles", "small_mammals", "trees",
                    "vehicles_1", "vehicles_2"]
-# Dataset switch (generality check, Shift 5): ERASE_DATASET=cifar100c = CIFAR-100 with its 20 superclasses as labels.
+# Dataset switch (generality check): ERASE_DATASET=cifar100c = CIFAR-100 with its 20 superclasses as labels.
 # Default cifar10 leaves every id, store and number of the main study unchanged.
 DATASET = os.environ.get("ERASE_DATASET", "cifar10")
 assert DATASET in ("cifar10", "cifar100c"), DATASET
@@ -249,19 +248,6 @@ class SISANet(nn.Module):
         return self.fc_layer(self.conv_layer(x).flatten(1))
 
 
-class GatingNet(nn.Module):
-    """Replica of the original repo's gate (544,258 params for K=2)."""
-
-    def __init__(self, num_shards: int):
-        super().__init__()
-        self.f = nn.Sequential(nn.Conv2d(3, 32, 3, padding=1), nn.BatchNorm2d(32), nn.ReLU(), nn.MaxPool2d(2),
-                               nn.Conv2d(32, 64, 3, padding=1), nn.BatchNorm2d(64), nn.ReLU(), nn.MaxPool2d(2))
-        self.fc = nn.Sequential(nn.Linear(4096, 128), nn.ReLU(), nn.Dropout(0.2), nn.Linear(128, num_shards))
-
-    def forward(self, x):
-        return self.fc(self.f(x).flatten(1))
-
-
 class BasicBlock(nn.Module):
     def __init__(self, i, o, stride):
         super().__init__()
@@ -314,7 +300,7 @@ def model_size_mb(m: nn.Module) -> float:
 
 # ----------------------------------------------------------------------------- training
 class PauseRequested(Exception):
-    """Raised after a checkpoint is written because results/PAUSE exists (shift ended)."""
+    """Raised after a checkpoint is written because results/PAUSE exists."""
 
 
 @dataclass
@@ -492,7 +478,3 @@ def _json_default(o):
     if isinstance(o, Cost):
         return asdict(o)
     raise TypeError(type(o))
-
-
-def array_digest(a: np.ndarray) -> str:
-    return hashlib.sha1(np.ascontiguousarray(a).tobytes()).hexdigest()[:12]

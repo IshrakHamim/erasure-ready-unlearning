@@ -1,6 +1,6 @@
-"""P1.3(c) Gate dependency audit on the ORIGINAL system (commit f8b5c9f, after its own unlearning of one class).
+"""Reproduction of the original paper: gate dependency audit on the ORIGINAL system (commit f8b5c9f, after its own unlearning of one class).
 
-Works on a COPY of the P1A project (work/p1a_<K>x<R>_gateaudit) so the original artefacts stay untouched.
+Works on a COPY of the reproduction project (work/p1a_<K>x<R>_gateaudit) so the original artefacts stay untouched.
 1. Stale gate (the paper's Model 4: never retrained): where are deleted-class test images routed? Does the gate still
    send them to the shard that used to own the class (i.e. does it still encode the deleted class)?
 2. Gate retrained WITHOUT the deleted class with the original code's own train_gating(excluded_classes=[c]); time it.

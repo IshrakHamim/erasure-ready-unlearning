@@ -55,7 +55,7 @@ CIFAR-100 with its 20 superclasses as labels.
 All results were measured on one MacBook Pro, Apple M5 Pro (15 cores, 24 GB), macOS 27.2, Python 3.12.15,
 PyTorch 2.15.0 (MPS); details in [`results/hardware.md`](results/hardware.md). Measured wall-clock per seed
 (10 CIFAR-10 class deletions, including the original training): S0 ~1.7 h, S1 ~1.8 h, S3 ~1.2 h, S5 ~8 min,
-S6 ~8 min; on CIFAR-100 superclasses (20 deletions) S0 and S3 ~4 h each. The deletion runs recorded in `results/raw/` alone add up to about 55 GPU-hours.
+S6 ~8 min; on CIFAR-100 superclasses (20 deletions) S0 and S3 ~4 h each.
 Each experiment writes one JSON file per (system, configuration, deleted class, seed) to `results/raw/` and skips work
 whose result file already exists, so runs can be interrupted and resumed.
 
@@ -83,18 +83,31 @@ Experiments behind each table and figure (one command per seed; `--seed 0|1|2`):
 | Request streams | `python -m src.workload --seed 0` (model-based, from measured costs) |
 | Availability during a deletion | `python -m src.availability --seed 0` |
 | CIFAR-100 superclasses | `ERASE_DATASET=cifar100c python -m src.run_s3 --seed 0`; same for `src.run_s0` and `src.s0_budget` |
-| Reproduction of the original paper | `bash scripts/p1a_repro.sh 2 5 dog` (original code at commit f8b5c9f, needs a worktree of the original repo); `python -m src.p1a_collect 2 5 dog`; `python -m src.p1a_gate_audit 2 5 dog`; `python -m src.p1a_aggregation 2 5 dog`; `python -m src.p1a_table` |
+| Robustness and alternatives (Sec. VI-F) | scale: `python -m src.run_s3 --seed 0 --width 4`, `python -m src.scale_s0 --seed 0 --width 4`; adversarial grouping: `python -m src.run_s3 --seed 0 --placement pairsplit`; per-class variants: `python -m src.arcane --seed 0 --variant nobn` (also `rot`); untrained routers: `python -m src.routing_alt --seed 0`; frozen pretrained backbone: `python -m src.frozen_features --seed 0`; noisy fine-tuning: `python -m src.s6_noisy --seed 0`; model cost: `python -m src.model_cost` |
+| Residual audit (Sec. V-C, VI-F) | `python -m src.audit_oracle --seed 0`; `python -m src.audit_residual --seed 0` (also `--width 4`); `python -m src.audit_extra --seed 0`; `python -m src.audit_ruler --seed 0`; then `python -m src.audit_lira` and `python -m src.audit_summary` (CPU, pooled over seeds) |
+| Reproduction of the original paper | `bash scripts/p1a_repro.sh 2 5 dog` (original code at commit f8b5c9f, needs a worktree of the original repo); `python -m src.p1a_collect 2 5 dog`; baseline retrain: `python -m src.p1a_model1 dog`; `python -m src.p1a_gate_audit 2 5 dog`; `python -m src.p1a_aggregation 2 5 dog`; `python -m src.p1a_table` |
 
 Prefix every command with `.venv/bin/`. To run a campaign unattended, put one command per line in
-`results/queue.txt` and start `python -m src.run_queue`; it runs them top to bottom, one job at a time.
+`results/queue.txt` and start `python -m src.run_queue`; it runs them top to bottom, one job at a time, and records
+finished commands in `results/queue_done.txt`. Creating `results/PAUSE` stops it (and any running job) at the next
+epoch; jobs resume from their checkpoints.
 
 ## Repository layout
+- `src/common.py` — data and splits, models, training with early stopping, experiment ids, result files, timing.
 - `src/system.py` — placement policies, slice trainers with replay, gate, lineage-keyed store, deletion = rebuild.
-- `src/run_*.py`, `src/sisa_random.py`, `src/arcane.py`, `src/s6_finetune.py` — systems S0–S6.
+- `src/run_s0.py`, `src/sisa_random.py`, `src/run_s3.py`, `src/arcane.py`, `src/s6_finetune.py` — systems S0–S6;
+  `src/run_sequential.py`, `src/s0_budget*.py`, `src/workload.py`, `src/availability.py` — request sequences, stopped
+  retraining, request streams, degraded serving.
+- `src/exactness_proof.py`, `src/scratch_ref.py`, `src/mps_weight_check.py` — exactness tests;
+  `src/audit_*.py` — residual audit (membership inference, few-shot relearning, CKA, RULER).
+- `src/routing_alt.py`, `src/frozen_features.py`, `src/s6_noisy.py`, `src/scale_s0.py` — design alternatives and
+  robustness checks; `src/bench_*.py`, `src/model_cost.py` — inference, storage, FLOPs and throughput.
+- `src/p1a_*.py`, `scripts/p1a_repro.sh` — reproduction and audit of the original system (arXiv:2604.27804).
 - `src/summarize.py`, `src/make_tables.py`, `src/plots.py` — metrics (retain/forget accuracy, agreement with S0,
-  MIA AUC, lineage audit), tables, figures.
-- `results/raw/` — one JSON per experiment; `results/*.md` — reproduction report, requirements, Gate B decision,
-  findings; `figs/` — figures; `paper/` — LaTeX source and PDF.
+  MIA AUC, lineage audit), the paper's number macros and tables, figures; `src/abstract_text.py` — plain-text
+  abstract (`paper/abstract_plain.txt`); `src/flatten_paper.py` — regenerates `paper_elements/`.
+- `results/raw/` — one JSON per experiment; `results/*.md` — reproduction report, requirements, decision record,
+  findings, audits; `figs/` — figures; `paper/` — LaTeX source and PDF.
 - `paper_elements/` — editable single-file copy of the paper (`main.tex` + figures as PDF/SVG/PNG + standalone
   figure script); see its README.
 - `docs/explainer_bn/` — plain-language Bangla explainer of the original and the revised work (PDF; `build.py`

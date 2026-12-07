@@ -1,26 +1,24 @@
 \section{Discussion and Limitations}\label{sec:disc}
-% Re-checked against findings.md (F1-F55) and gate_b.md, 30 Nov.
 
-\emph{Design guidance.} Our measurements suggest five rules. (1) If an approximate guarantee suffices, fine-tune
-(S6): it is faster and more accurate than every exact design, but its features keep the class recoverable.
-(2) If a pretrained backbone outside the registry is acceptable, per-class heads on its frozen features delete at no
-cost and were the most accurate option. (3) Otherwise, if the deadline allows more than a few epochs of a full
-retrain, retrain a monolith with its stopping rule set from the deadline; on CIFAR-10 this matched or beat every
-class-aware point, also over request streams. (4) Below that deadline, use class-aware placement with small shards ($K=5$, short stopping
+\emph{Design guidance.} Our measurements suggest five rules. (1) If an approximate guarantee suffices, fine-tune (S6):
+it is faster and more accurate than every exact design, but its features keep the class recoverable. (2) If a
+pretrained backbone outside the registry is acceptable, per-class heads on its frozen features delete at no cost and
+were the most accurate option. (3) Otherwise, if the deadline allows more than a few epochs of a full retrain, retrain
+a monolith with its stopping rule set from the deadline; on CIFAR-10 this matched or beat every class-aware point,
+also over request streams. (4) Below that deadline, use class-aware placement with small shards ($K=5$, short stopping
 rule), a low replay cap and the most likely classes last; the cap, not the mean, bounds the worst case
 (Table~\ref{tab:tradeoff}). (5) With many classes per shard, slice chains and replay erase the saving (20
-superclasses); add shards rather than slices. Whatever the placement, retrain the router on every request:
-no accuracy or routing check reveals a stale one.
+superclasses); add shards rather than slices. Whatever the placement, retrain the router on every request: no accuracy
+or routing check reveals a stale one.
 
 \emph{Threats to validity.} Our data are small images (CIFAR-10, 20 CIFAR-100 superclasses) and the backbones trained
 from scratch are small (ResNet-20 and four times wider); higher resolutions, other domains and larger models trained
-from scratch are untested. All timings come
-from one laptop GPU (Apple M5 Pro, PyTorch MPS), so we also report training FLOPs; parallel shard training was not
-measured. GPU bitwise equality (three seeds, one software stack) relied on observed determinism;
-elsewhere the scratch-vs-scratch criterion applies. ARCANE was reimplemented without official code; its objective
-collapsed despite a fixed centre, bias-free layers and no batch normalisation. Placement used class names; the pair-split
-grouping shows the cost of a poor taxonomy. Sample-level requests (retraining
-from the sample's slice) were not measured. The recipe and replay cap were
-chosen on runs that saw every class; a regulated deployment would fix them before training or register the search, so that a request also invalidates selections that used its class. The store grows by one
-checkpoint per slice (\StorePerSlice\,MB with ResNet-20, \StorePerSliceW\,MB at four times the width), i.e.\
-about \StoreHundred\,MB and \StoreHundredW\,GB for 100 classes.
+from scratch are untested. All timings come from one laptop GPU (Apple M5 Pro, PyTorch MPS), so we also report
+training FLOPs; parallel shard training was not measured. GPU bitwise equality (three seeds, one software stack)
+relied on observed determinism; elsewhere the scratch-vs-scratch criterion applies. ARCANE was reimplemented without
+official code; its objective collapsed despite a fixed centre, bias-free layers and no batch normalisation. Placement
+used class names; the pair-split grouping shows the cost of a poor taxonomy. Sample-level requests (retraining from
+the sample's slice) were not measured. The recipe and replay cap were chosen on runs that saw every class; a regulated
+deployment would fix them before training or register the search, so that a request also invalidates selections that
+used its class. The store grows by one checkpoint per slice (\StorePerSlice\,MB with ResNet-20, \StorePerSliceW\,MB at
+four times the width), i.e.\ about \StoreHundred\,MB and \StoreHundredW\,GB for 100 classes.

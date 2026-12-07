@@ -1,4 +1,4 @@
-"""Frozen pretrained backbone + exact heads (review 3, Q4 / S3T discussion). Post hoc design point.
+"""Frozen pretrained backbone + exact heads Post hoc design point.
 
 A ViT-B/16 pretrained outside the service (torchvision IMAGENET1K_SWAG_LINEAR_V1: weakly supervised on 3.6 B
 Instagram images, trunk meant to be used frozen) embeds every CIFAR-10 image once (32x32 -> 224x224 bicubic, ImageNet

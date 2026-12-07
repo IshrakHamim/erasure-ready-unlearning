@@ -1,4 +1,4 @@
-"""P1.3(e) Aggregation audit on the ORIGINAL system (f8b5c9f, after unlearning one class): the paper defines the
+"""Reproduction of the original paper: aggregation audit on the ORIGINAL system (f8b5c9f, after unlearning one class): the paper defines the
 aggregation twice -- Eq. (3) max confidence over shards and Eq. (19) sum of probabilities -- while the code's gated
 path routes each image to ONE shard. All three rules are evaluated on the same (post-unlearning) shard models.
 Read-only on work/p1a_<K>x<R>_gateaudit (stale gate kept as gating_model_stale.pth by src/p1a_gate_audit.py).

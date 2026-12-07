@@ -1,4 +1,4 @@
-"""P0.6 throughput benchmark on the M5 Pro: training samples/s per backbone and batch size, data-path cost,
+"""Throughput benchmark on the M5 Pro: training samples/s per backbone and batch size, data-path cost,
 inference latency (batch 1) and throughput. Writes results/raw/bench__throughput.json and results/throughput.md.
 Usage: .venv/bin/python -m src.bench_throughput
 """
@@ -79,7 +79,6 @@ def main():
         lat, thr = bench_infer(arch)
         infer[arch] = {"latency_ms_b1": lat, "throughput_img_s_b1000": thr, "params": C.count_params(C.make_model(arch))}
         print(f"{arch:14s} infer: {lat:.2f} ms @b1, {thr:.0f} img/s @b1000")
-    gate_lat, gate_thr = None, None
     C.write_result("bench__throughput", {"train": rows, "data_path_samples_per_s": data_sps, "inference": infer,
                                          "split": "paper", "steps": TRAIN_STEPS, "warmup": WARMUP})
     with open(C.ROOT / "results" / "throughput.md", "w") as f:
@@ -88,7 +87,7 @@ def main():
         f.write("| arch | batch | train samples/s | 42k-sample epoch (s) |\n|---|---|---|---|\n")
         for r in rows:
             f.write(f"| {r['arch']} | {r['batch']} | {r['train_samples_per_s']:.0f} | {r['epoch_s_42k']:.1f} |\n")
-        f.write(f"\nOn-device data path (normalise + crop + flip): "
+        f.write("\nOn-device data path (normalise + crop + flip): "
                 + ", ".join(f"bs {k}: {v:.0f} samples/s" for k, v in data_sps.items()) + "\n\n")
         f.write("| arch | params | latency b=1 (ms) | throughput b=1000 (img/s) |\n|---|---|---|---|\n")
         for a, v in infer.items():

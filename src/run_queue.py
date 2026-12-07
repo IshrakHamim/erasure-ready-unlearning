@@ -10,8 +10,6 @@ import subprocess
 import sys
 import time
 
-import subprocess as _sp
-
 from src.common import PAUSE_FILE, ROOT, cooldown_wait
 
 QUEUE = ROOT / "results" / "queue.txt"
@@ -26,17 +24,20 @@ def pending():
 
 def other_job_running():
     """PIDs of GPU jobs (python -m src.<x>, not a runner) already running."""
-    rows = _sp.run(["ps", "-eo", "pid=,command="], capture_output=True, text=True).stdout.splitlines()
+    rows = subprocess.run(["ps", "-eo", "pid=,command="], capture_output=True, text=True).stdout.splitlines()
     return [r.split()[0] for r in rows if " -m src." in r and "run_queue" not in r and "python" in r.lower()]
 
 
 def ensure_cooldown_watcher():
-    """Thermal duty cycle (scripts/cooldown.sh: 5-min rest about hourly, 30 min every 8 h). One watcher per shift."""
-    rows = _sp.run(["ps", "-eo", "command="], capture_output=True, text=True).stdout
-    if "scripts/cooldown.sh" not in rows and not PAUSE_FILE.exists():
-        log = open(ROOT / "logs" / "cooldown.log", "a")
-        _sp.Popen(["bash", str(ROOT / "scripts" / "cooldown.sh")], cwd=ROOT, stdout=log, stderr=_sp.STDOUT,
-                  start_new_session=True)
+    """Optional thermal duty cycle: if a local scripts/cooldown.sh exists (not part of the repo), keep one copy running.
+    It requests rests by writing results/COOLDOWN, which jobs honour at safe points (common.cooldown_wait)."""
+    script = ROOT / "scripts" / "cooldown.sh"
+    rows = subprocess.run(["ps", "-eo", "command="], capture_output=True, text=True).stdout
+    if script.exists() and "scripts/cooldown.sh" not in rows and not PAUSE_FILE.exists():
+        (ROOT / "logs").mkdir(exist_ok=True)
+        with open(ROOT / "logs" / "cooldown.log", "a") as log:
+            subprocess.Popen(["bash", str(script)], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
+                             start_new_session=True)
 
 
 def main():
@@ -54,6 +55,7 @@ def main():
         cmd = todo[0]
         name = "".join(ch if ch.isalnum() else "_" for ch in cmd)[-80:]
         print(time.strftime("%H:%M"), "START", cmd, flush=True)
+        (ROOT / "logs").mkdir(exist_ok=True)
         with open(ROOT / "logs" / f"job_{name}.log", "a") as f:
             rc = subprocess.call(shlex.split(cmd), cwd=ROOT, stdout=f, stderr=subprocess.STDOUT)
         print(time.strftime("%H:%M"), f"END rc={rc}", cmd, flush=True)

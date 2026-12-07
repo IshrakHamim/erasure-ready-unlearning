@@ -1,4 +1,4 @@
-"""P1A Model 1 (the paper's baseline CNN + full retrain), reimplemented: it is in no commit of the original repo.
+"""Reproduction of the original paper: Model 1 (the paper's baseline CNN + full retrain), reimplemented: it is in no commit of the original repo.
 Same network as the original shard model (src.common.SISANet, 621k params), paper split (42k/6k/12k), the original
 config.py hyperparameters (Adam lr 8e-4, wd 5e-4, batch 64, max 80 epochs, early stopping patience 7 / min delta
 5e-4 on val loss, label smoothing 0.15). Augmentation: crop+flip (the original used flip + colour jitter).

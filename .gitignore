@@ -56,3 +56,16 @@ paper/*.synctex.gz
 scripts/status_publisher.py
 scripts/phone_bridge.py
 .gpu_end_at
+
+# --- local job scheduling on the author's machine (launchd, thermal rests, live view) and run logs ---
+scripts/cooldown.sh
+scripts/gpu_window.sh
+scripts/progress.sh
+scripts/*.plist
+results/queue_done.txt
+results/queue_failed.txt
+
+# --- internal paper notes (submission checklist, self-review, reference audit) ---
+paper/SUBMISSION_CHECKLIST.md
+paper/self_review.md
+paper/reference_audit.md

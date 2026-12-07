@@ -355,7 +355,6 @@ td {{ padding: 1.6mm 2mm; border-bottom: 1px solid #e8e3da; vertical-align: top;
 
 
 def html():
-    F = {}
     parts = []
     A = parts.append
     A(f"""<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>মেশিন আনলার্নিং: সহজ বাংলায়</title>

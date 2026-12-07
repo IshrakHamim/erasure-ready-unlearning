@@ -1,4 +1,4 @@
-"""S0 under a time budget on the measured request SEQUENCES (self-review O1, follow-up to F50/F51): does S3's slice reuse
+"""S0 under a time budget on the measured request SEQUENCES: does S3's slice reuse
 across five requests beat a monolithic retrain stopped early? For each sequence run of S3 (same seed and request
 order, read from results/raw/cifar10__seqS3__*), after request k the monolith is retrained on the classes still
 present and its best-val checkpoint is evaluated on test after BUDGETS epochs. Same recipe/trajectory as src.s0_budget.

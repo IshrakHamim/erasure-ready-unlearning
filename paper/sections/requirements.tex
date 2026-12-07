@@ -1,18 +1,18 @@
 \section{Requirements and System Model}\label{sec:req}
 
 \subsection{Stakeholders and request model}
-We consider an image-classification service trained on a labelled corpus $D=\bigcup_{c\in\mathcal{C}} D_c$.
-\emph{Data subjects and regulators} require that a deletion request is honoured
-completely (GDPR Art.~17); the \emph{service owner} cares about accuracy on what remains, compute, storage and time out
-of compliance; \emph{clients} care about inference latency and availability. A \emph{class-deletion request} $\mathrm{del}(c)$ asks that every sample of class $c$
-be forgotten. Requests arrive one at a time, either as a short sequence or as a stream. The class taxonomy (the class
-\emph{names}) is known before training; the image data of a class is never used to decide where it is placed.
+We consider an image-classification service trained on a labelled corpus $D=\bigcup_{c\in\mathcal{C}} D_c$. \emph{Data
+subjects and regulators} require that a deletion request is honoured completely (GDPR Art.~17); the \emph{service
+owner} cares about accuracy on what remains, compute, storage and time out of compliance; \emph{clients} care about
+inference latency and availability. A \emph{class-deletion request} $\mathrm{del}(c)$ asks that every sample of class
+$c$ be forgotten. Requests arrive one at a time, either as a short sequence or as a stream. The class taxonomy (the
+class \emph{names}) is known before training; the image data of a class is never used to decide where it is placed.
 
 \subsection{Requirements}
-Table~\ref{tab:req} lists the requirements with their verification methods. The thresholds and
-verification methods were committed to the repository on 25 Nov 2026, after the training recipe and its stopping rule
-were fixed in code and before any experiment of the main study was run; they are stated relative to S0, the monolithic
-model retrained from scratch without $c$ (the gold standard). Later additions are labelled post hoc.
+Table~\ref{tab:req} lists the requirements with their verification methods. The thresholds and verification methods
+were committed to the repository on 25 Nov 2026, after the training recipe and its stopping rule were fixed in code
+and before any experiment of the main study was run; they are stated relative to S0, the monolithic model retrained
+from scratch without $c$ (the gold standard). Later additions are labelled post hoc.
 
 \begin{table}[t]
 \centering

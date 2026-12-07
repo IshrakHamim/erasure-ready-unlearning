@@ -1,4 +1,4 @@
-"""Exact routing without retraining (review 3, Q6): untrained routers on the stored class-aware systems.
+"""Exact routing without retraining: untrained routers on the stored class-aware systems.
 
 For K=2 (main S3 store) and K=5 (S3 K=5 store), seeds 0-2, the original system and every single-class deletion are
 rebuilt from the lineage store (assert: nothing is trained) and evaluated with the retrained gate and four untrained

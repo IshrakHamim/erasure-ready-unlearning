@@ -1,6 +1,6 @@
-% Self-contained LaTeX source of the paper (snapshot of erasure-ready-unlearning, commit d30d576 + this regeneration).
+% Self-contained LaTeX source of the paper (snapshot of erasure-ready-unlearning, commit 32bd9ef + this regeneration).
 % Compile: pdflatex main.tex (twice; or upload this file + the figures/ folder to Overleaf), or tectonic main.tex.
-% Figures 1-2 are TikZ drawings below; Figures 3-5 are figures/*.pdf (drawn by src/plots.py in the repo).
+% Figures 1-2 are TikZ drawings below; Figures 3-5 are figures/*.pdf (drawn by figures/make_figures.py).
 % All numbers are written out as plain text. IEEE SysCon limit: 8 pages including references.
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
@@ -38,17 +38,17 @@ Md Habibun Nabi Hemel, Farig Yousuf Sadeque, Md.\ Tanzim Reza}
 \begin{abstract}
 A deep learning service that must honour right-to-erasure requests needs an architecture in which deleting a whole
 class is complete, fast and verifiable. How classes are placed into shards and slices determines what such a deletion
-costs. Our reference architecture stores every model in a lineage-keyed component store under the data it
-was trained on, so a deletion is a rebuild through the store and exactness becomes testable. We define requirements
-and a verification procedure (lineage audit, from-scratch comparison, forgetting, membership inference, residual
-audit) and compare, under one recipe and cost accounting on CIFAR-10 (all ten classes, three
-seeds), monolithic retraining, SISA with random placement, class-aware sequential slicing with replay and a router
-(ours), per-class placement and approximate fine-tuning. For every class the unlearned system is bitwise identical to
-a from-scratch build (on deterministic CPU kernels at reduced scale; observed on the GPU for three seeds).
-Class-aware placement answers requests faster than retraining (1.66$\times$ at 86.0\% to
-8.86$\times$ at 77.5\% retain accuracy, vs.\ 90.4\%), but a monolithic retrain stopped at
-the same time budget is at least as accurate except under the tightest deadline (5\% of a full
-retrain), also with a four times wider backbone: placement trades accuracy for time at about the rate of early stopping, and on the 20 superclasses of
+costs. Our reference architecture stores every model in a lineage-keyed component store under the data it was trained
+on, so a deletion is a rebuild through the store and exactness becomes testable. We define requirements and a
+verification procedure (lineage audit, from-scratch comparison, forgetting, membership inference, residual audit) and
+compare, under one recipe and cost accounting on CIFAR-10 (all ten classes, three seeds), monolithic retraining, SISA
+with random placement, class-aware sequential slicing with replay and a router (ours), per-class placement and
+approximate fine-tuning. For every class the unlearned system is bitwise identical to a from-scratch build (on
+deterministic CPU kernels at reduced scale; observed on the GPU for three seeds). Class-aware placement answers
+requests faster than retraining (1.66$\times$ at 86.0\% to 8.86$\times$ at
+77.5\% retain accuracy, vs.\ 90.4\%), but a monolithic retrain stopped at the same time budget is at
+least as accurate except under the tightest deadline (5\% of a full retrain), also with a four times
+wider backbone: placement trades accuracy for time at about the rate of early stopping, and on the 20 superclasses of
 CIFAR-100 it is no faster than a full retrain. Random placement saves nothing on class requests; fine-tuning is fast
 and accurate but fails a lineage audit, and ten labelled images recover 66.5\% of the deleted class from
 its features (4.0\% after a true retrain). Three evaluation pitfalls changed our conclusions: per-slice
@@ -57,23 +57,22 @@ that runs its full early-stopping schedule. A router that is not retrained break
 routing test reveals it.
 \end{abstract}
 \section{Introduction}\label{sec:intro}
-% Re-checked against findings.md (F1-F55) and gate_b.md, 30 Nov.
 
-A deep learning service that trains on data it does not own must be able to forget: data-protection law gives a
-right to erasure (GDPR Art.~17), providers withdraw licences, and labels turn out to be unlawful. Deleting the records
-is not enough, since the trained model still depends on them, and the only universally accepted remedy is to retrain
+A deep learning service that trains on data it does not own must be able to forget: data-protection law gives a right
+to erasure (GDPR Art.~17), providers withdraw licences, and labels turn out to be unlawful. Deleting the records is
+not enough, since the trained model still depends on them, and the only universally accepted remedy is to retrain
 without them. Retraining for every request is expensive, so the question becomes an architectural one: \emph{how
 should the training data and the models be organised so that a deletion request can be honoured completely, quickly
 and verifiably, without giving up too much accuracy, storage or inference speed?}
 
 Partition-and-aggregate architectures such as SISA~\cite{bourtoule2021sisa} answer it for requests that touch a few
 samples: shard the data, train one model per shard, retrain only the shard that held the sample. \emph{Class-level}
-requests---forget every image of a class---break that answer: under random placement every shard holds every class
-and is retrained. Placing classes deliberately avoids this but creates new problems: class-disjoint slices forget
-earlier classes, a learned router is trained on every class, and a request's cost depends on where its class sits.
-Our earlier work~\cite{mahi2026sisa} proposed class-aware sequential slicing with replay and a gating router for
-this setting, but its router was never retrained (so the system was not exact), savings were computed per slice,
-and no other unlearning architecture was compared.
+requests---forget every image of a class---break that answer: under random placement every shard holds every class and
+is retrained. Placing classes deliberately avoids this but creates new problems: class-disjoint slices forget earlier
+classes, a learned router is trained on every class, and a request's cost depends on where its class sits. Our earlier
+work~\cite{mahi2026sisa} proposed class-aware sequential slicing with replay and a gating router for this setting, but
+its router was never retrained (so the system was not exact), savings were computed per slice, and no other unlearning
+architecture was compared.
 
 We study how the placement of classes into shards and slices governs the cost, accuracy and verifiability of class
 deletion. Our contributions:
@@ -82,15 +81,16 @@ deletion. Our contributions:
 (Section~\ref{sec:arch}) whose key component is a \emph{lineage-keyed component store}: every model and the router are
 stored under a hash of exactly the data they were trained on, so a deletion is a rebuild of the placement plan through
 the store, reuse falls out automatically, and exactness becomes a testable property.
-\item \textbf{C2 Trade-off analysis.} The whole placement spectrum (Fig.~\ref{fig:placement})---monolithic
-retraining, SISA with random placement, our class-aware placement with and without a router, and per-class placement
-in the style of ARCANE~\cite{yan2022arcane}---under one backbone, cost accounting and device. Among designs that learn their
-features from the service's data, class-aware placement is the only exact one faster than retraining at usable accuracy, but a monolithic retrain stopped at the same time
-budget is at least as accurate except under the tightest deadlines: placement buys time at the rate of early stopping.
+\item \textbf{C2 Trade-off analysis.} The whole placement spectrum (Fig.~\ref{fig:placement})---monolithic retraining,
+SISA with random placement, our class-aware placement with and without a router, and per-class placement in the style
+of ARCANE~\cite{yan2022arcane}---under one backbone, cost accounting and device. Among designs that learn their
+features from the service's data, class-aware placement is the only exact one faster than retraining at usable
+accuracy, but a monolithic retrain stopped at the same time budget is at least as accurate except under the tightest
+deadlines: placement buys time at the rate of early stopping.
 \item \textbf{C3 Verification and validation.} A procedure that traces the erasure requirement to tests: lineage
-audit, bitwise comparison with a from-scratch build, forget/retain accuracy, membership inference and a residual
-audit of the features. The unlearned system passes for all ten classes; behavioural tests cannot tell a stale router
-from a retrained one.
+audit, bitwise comparison with a from-scratch build, forget/retain accuracy, membership inference and a residual audit
+of the features. The unlearned system passes for all ten classes; behavioural tests cannot tell a stale router from a
+retrained one.
 \item \textbf{C4 Evaluation pitfalls and negative results.} Three accounting choices each changed our conclusions:
 per-slice instead of end-to-end cost, sample counts that price a $16\times16$ router image like a full one, and a
 baseline retrain that runs its full early-stopping schedule. We report where our design misses our own pre-registered
@@ -102,50 +102,52 @@ original system.
 \emph{Exact unlearning by architecture.} Cao and Yang~\cite{cao2015forget} first framed forgetting as a systems
 property (summation form). SISA~\cite{bourtoule2021sisa} shards the data, isolates one model per shard, slices each
 shard with a checkpoint per slice and aggregates the shard outputs; a deletion retrains one shard from the slice that
-held the sample. Later designs
-change what is isolated: SAFE~\cite{dukler2023safe} lets small shards share data along a shard graph to recover
-accuracy at a higher forgetting cost, and S3T~\cite{chowdhury2025s3t} trains parameter-efficient layers on slices in
-sequence, so a deletion deactivates layers instead of retraining them; IDSISA~\cite{sk2026idsisa} uses influence scores to
-concentrate likely requests in few shards, a sample-level analogue of class-aware placement; PURGE~\cite{quan2025purge} keeps SISA's guarantee
-through distillation by mapping each teacher constituent to its own student constituents, a lineage rule like our
-store's. These designs target sample-level requests.
-GraphEraser~\cite{chen2022graph} and RecEraser~\cite{chen2022rec} keep the partition-and-aggregate pattern but learn
-the aggregator, which then sees every partition; its own lineage must be handled for the system to stay exact---the
-issue that our original gate ignored. ARCANE~\cite{yan2022arcane} is the closest design to ours.
+held the sample. Later designs change what is isolated: SAFE~\cite{dukler2023safe} lets small shards share data along
+a shard graph to recover accuracy at a higher forgetting cost, and S3T~\cite{chowdhury2025s3t} trains
+parameter-efficient layers on slices in sequence, so a deletion deactivates layers instead of retraining them;
+IDSISA~\cite{sk2026idsisa} uses influence scores to concentrate likely requests in few shards, a sample-level analogue
+of class-aware placement; PURGE~\cite{quan2025purge} keeps SISA's guarantee through distillation by mapping each
+teacher constituent to its own student constituents, a lineage rule like our store's. These designs target
+sample-level requests. GraphEraser~\cite{chen2022graph} and RecEraser~\cite{chen2022rec} keep the
+partition-and-aggregate pattern but learn the aggregator, which then sees every partition; its own lineage must be
+handled for the system to stay exact---the issue that our original gate ignored. ARCANE~\cite{yan2022arcane} is the
+closest design to ours.
 
 \emph{Relation to ARCANE.} ARCANE trains one one-class model per class with a class-centre objective; the lowest
 anomaly score wins. A class request drops one model at no training cost, but every query evaluates all models, and
-each sees only its own class---forced by exactness, since a model that used other classes as negatives would depend
-on them---so accuracy hinges on how comparable independent scores are. Our design sits between SISA and ARCANE on
-the placement spectrum.
+each sees only its own class---forced by exactness, since a model that used other classes as negatives would depend on
+them---so accuracy hinges on how comparable independent scores are. Our design sits between SISA and ARCANE on the
+placement spectrum.
 
-\emph{Deletion in data systems.} Data-management work treats deletion as a requirement with latency and cost
-targets: Amnesia~\cite{schelter2020amnesia} and HedgeCut~\cite{schelter2021hedgecut} support low-latency decremental
-updates, Snapcase~\cite{schelter2024snapcase} maintains a model as a materialised view over its training data, and
-Shastri et al.~\cite{shastri2020gdpr} map GDPR articles to system capabilities. ERASER~\cite{hu2024eraser} schedules deletions inside an
-inference-serving system. For deep classifiers, which lack decremental updates, our store applies the
+\emph{Deletion in data systems.} Data-management work treats deletion as a requirement with latency and cost targets:
+Amnesia~\cite{schelter2020amnesia} and HedgeCut~\cite{schelter2021hedgecut} support low-latency decremental updates,
+Snapcase~\cite{schelter2024snapcase} maintains a model as a materialised view over its training data, and Shastri et
+al.~\cite{shastri2020gdpr} map GDPR articles to system capabilities. ERASER~\cite{hu2024eraser} schedules deletions
+inside an inference-serving system. For deep classifiers, which lack decremental updates, our store applies the
 materialised-view idea at the granularity of trained components.
 
-\emph{Approximate unlearning.} Fine-tuning on the retain data, gradient-based scrubbing~\cite{golatkar2020eternal,graves2021amnesiac},
-teacher--student methods such as SCRUB~\cite{kurmanji2023scrub}, saliency-guided updates such as SalUn~\cite{fan2024salun}
-and, for whole classes, shifting the decision boundary~\cite{chen2023boundary} change a trained model so that it
-behaves as if the data were absent; certified removal~\cite{guo2020certified} bounds how distinguishable the result
-is from a retrain, for linear models, and noisy fine-tuning on the retain data extends such certificates to deep
-networks~\cite{koloskova2025certified}. They are cheap but give no lineage guarantee:
-Thudi et al.~\cite{thudi2022auditable} argue that unlearning can only be audited through the training procedure, not
-from the resulting weights. A certificate still needs the procedure's inputs on record; a lineage registry such as
-ours can supply them. Our fine-tuning baselines are labelled approximate.
+\emph{Approximate unlearning.} Fine-tuning on the retain data, gradient-based
+scrubbing~\cite{golatkar2020eternal,graves2021amnesiac}, teacher--student methods such as
+SCRUB~\cite{kurmanji2023scrub}, saliency-guided updates such as SalUn~\cite{fan2024salun} and, for whole classes,
+shifting the decision boundary~\cite{chen2023boundary} change a trained model so that it behaves as if the data were
+absent; certified removal~\cite{guo2020certified} bounds how distinguishable the result is from a retrain, for linear
+models, and noisy fine-tuning on the retain data extends such certificates to deep
+networks~\cite{koloskova2025certified}. They are cheap but give no lineage guarantee: Thudi et
+al.~\cite{thudi2022auditable} argue that unlearning can only be audited through the training procedure, not from the
+resulting weights. A certificate still needs the procedure's inputs on record; a lineage registry such as ours can
+supply them. Our fine-tuning baselines are labelled approximate.
 
-\emph{Verification and evaluation.} Membership inference~\cite{shokri2017membership,yeom2018privacy,carlini2022lira} is the usual
-behavioural test; comparing a model before and after unlearning can itself leak the deleted data~\cite{chen2021jeopardize}. Eisenhofer et al.~\cite{eisenhofer2025verifiable} make the training-procedure audit
+\emph{Verification and evaluation.} Membership inference~\cite{shokri2017membership,yeom2018privacy,carlini2022lira}
+is the usual behavioural test; comparing a model before and after unlearning can itself leak the deleted
+data~\cite{chen2021jeopardize}. Eisenhofer et al.~\cite{eisenhofer2025verifiable} make the training-procedure audit
 verifiable by a third party with cryptographic proofs of unlearning. Recent work also questions how unlearning is
-evaluated: class-unlearning metrics can miss leakage through the remaining classes' outputs~\cite{ebrahimpour2026leakage},
-and concurrent work compares efficient unlearning with retraining stopped early, asking whether a saving only
-reflects a smaller training budget~\cite{ding2026ease}. Representation-level metrics~\cite{cosma2026ruler} and
-relearning audits~\cite{dehghani2026sfra} show that zero forget accuracy can hide a class that the features still encode;
-per-example attacks show that population-level membership tests overstate what approximate methods
-forget~\cite{hayes2024inexact}. Our pitfalls concern the cost side: what counts as
-the time of a request, and which retrain recipe is the baseline.
+evaluated: class-unlearning metrics can miss leakage through the remaining classes'
+outputs~\cite{ebrahimpour2026leakage}, and concurrent work compares efficient unlearning with retraining stopped
+early, asking whether a saving only reflects a smaller training budget~\cite{ding2026ease}. Representation-level
+metrics~\cite{cosma2026ruler} and relearning audits~\cite{dehghani2026sfra} show that zero forget accuracy can hide a
+class that the features still encode; per-example attacks show that population-level membership tests overstate what
+approximate methods forget~\cite{hayes2024inexact}. Our pitfalls concern the cost side: what counts as the time of a
+request, and which retrain recipe is the baseline.
 
 \emph{Gap.} Prior designs are each evaluated under their own recipe and cost accounting; none compares the whole
 placement spectrum for class requests under one recipe, or checks exactness with a lineage audit and a from-scratch
@@ -153,18 +155,18 @@ equivalence test.
 \section{Requirements and System Model}\label{sec:req}
 
 \subsection{Stakeholders and request model}
-We consider an image-classification service trained on a labelled corpus $D=\bigcup_{c\in\mathcal{C}} D_c$.
-\emph{Data subjects and regulators} require that a deletion request is honoured
-completely (GDPR Art.~17); the \emph{service owner} cares about accuracy on what remains, compute, storage and time out
-of compliance; \emph{clients} care about inference latency and availability. A \emph{class-deletion request} $\mathrm{del}(c)$ asks that every sample of class $c$
-be forgotten. Requests arrive one at a time, either as a short sequence or as a stream. The class taxonomy (the class
-\emph{names}) is known before training; the image data of a class is never used to decide where it is placed.
+We consider an image-classification service trained on a labelled corpus $D=\bigcup_{c\in\mathcal{C}} D_c$. \emph{Data
+subjects and regulators} require that a deletion request is honoured completely (GDPR Art.~17); the \emph{service
+owner} cares about accuracy on what remains, compute, storage and time out of compliance; \emph{clients} care about
+inference latency and availability. A \emph{class-deletion request} $\mathrm{del}(c)$ asks that every sample of class
+$c$ be forgotten. Requests arrive one at a time, either as a short sequence or as a stream. The class taxonomy (the
+class \emph{names}) is known before training; the image data of a class is never used to decide where it is placed.
 
 \subsection{Requirements}
-Table~\ref{tab:req} lists the requirements with their verification methods. The thresholds and
-verification methods were committed to the repository on 25 Nov 2026, after the training recipe and its stopping rule
-were fixed in code and before any experiment of the main study was run; they are stated relative to S0, the monolithic
-model retrained from scratch without $c$ (the gold standard). Later additions are labelled post hoc.
+Table~\ref{tab:req} lists the requirements with their verification methods. The thresholds and verification methods
+were committed to the repository on 25 Nov 2026, after the training recipe and its stopping rule were fixed in code
+and before any experiment of the main study was run; they are stated relative to S0, the monolithic model retrained
+from scratch without $c$ (the gold standard). Later additions are labelled post hoc.
 
 \begin{table}[t]
 \centering
@@ -280,124 +282,123 @@ saved checkpoint, or per-class models; orange: retrained without \textit{dog}; c
 \subsection{Placement policy}
 The placement policy maps classes to $K$ shards and orders the classes inside each shard; each slice adds one class.
 Shard $s$ with class order $(c_1,\dots,c_{n_s})$ produces a chain of specialist checkpoints
-$\theta_{s,j}=F(\theta_{s,j-1}; D_{c_j}, B_{c_1..c_{j-1}})$, where $B$ are replay samples of the earlier classes.
-A request for $c_j$ invalidates $\theta_{s,j},\dots,\theta_{s,n_s}$ and nothing else. Three policies span the design
+$\theta_{s,j}=F(\theta_{s,j-1}; D_{c_j}, B_{c_1..c_{j-1}})$, where $B$ are replay samples of the earlier classes. A
+request for $c_j$ invalidates $\theta_{s,j},\dots,\theta_{s,n_s}$ and nothing else. Three policies span the design
 space (Fig.~\ref{fig:placement}): \emph{random} (SISA), \emph{class-aware} (ours: one shard per group of classes) and
 \emph{per-class} (ARCANE). \emph{Grouping}: classes are grouped by WordNet similarity of their names, which uses no
 image data and eases routing (vehicles vs.\ animals for $K=2$). \emph{Order}: classes more likely to be deleted go
 last when a request distribution is known (the slice analogue of ARCANE's erasure-probability sorting).
 
 \subsection{Replay buffers}
-Class-disjoint slices cause catastrophic forgetting unless earlier classes are replayed. Each batch therefore mixes new-class samples with a class-balanced draw from per-class buffers
-of earlier classes; the replay share grows as $j/(j+1)$ up to a cap $\rho_{\max}$ (0.875 by default). The cap is the main cost knob:
-replay samples are processed again in every later slice, so a higher cap improves accuracy and makes deletions of
-early classes expensive. Buffers are drawn per class with a seed derived from the
-class alone, so removing a class removes its buffer and changes nothing else.
+Class-disjoint slices cause catastrophic forgetting unless earlier classes are replayed. Each batch therefore mixes
+new-class samples with a class-balanced draw from per-class buffers of earlier classes; the replay share grows as
+$j/(j+1)$ up to a cap $\rho_{\max}$ (0.875 by default). The cap is the main cost knob: replay samples are processed
+again in every later slice, so a higher cap improves accuracy and makes deletions of early classes expensive. Buffers
+are drawn per class with a seed derived from the class alone, so removing a class removes its buffer and changes
+nothing else.
 
 \subsection{Lineage-keyed component store}
 Every trained component is stored under a key that hashes its complete lineage: seed, shard, the ordered list of
 classes it was trained on, and the training recipe; the gate's key hashes the full remaining placement plan. All
 randomness a component uses (initialisation, data order, augmentation, replay draws, classifier rows) is derived from
 the same lineage, and the classifier has one row per class it has seen, keyed by the global class id. A build walks
-the placement plan and fetches each component from the store if its key exists, otherwise trains and stores it, as a build system rebuilds only invalidated artefacts~\cite{mokhov2018build}.
-\emph{Deletion is a rebuild of the plan without $c$ through the store.} Retraining ``from the first affected slice''
-is not a special code path: it is what the store returns. Training from scratch on $D\setminus D_c$ is the same
-rebuild with an empty store, so if the trainers are deterministic the unlearned and the scratch system are
-identical. This turns exactness from a claim into a testable property (Section~\ref{sec:method-vv}).
+the placement plan and fetches each component from the store if its key exists, otherwise trains and stores it, as a
+build system rebuilds only invalidated artefacts~\cite{mokhov2018build}. \emph{Deletion is a rebuild of the plan
+without $c$ through the store.} Retraining ``from the first affected slice'' is not a special code path: it is what
+the store returns. Training from scratch on $D\setminus D_c$ is the same rebuild with an empty store, so if the
+trainers are deterministic the unlearned and the scratch system are identical. This turns exactness from a claim into
+a testable property (Section~\ref{sec:method-vv}).
 
 \subsection{Router and aggregation}
-The gate is a small CNN (77.5\,k parameters, a quarter of one specialist) that maps an image to one of $K$ shards; only
-the chosen specialist is evaluated, and the prediction is its arg-max over the classes it owns. Because the gate is
-trained on all remaining classes, its lineage contains every class: \emph{it must be retrained on every deletion},
-or the system is only ``exact except the gate''. An untrained max-softmax router (Eq.~3 of~\cite{mahi2026sisa}) needs no retraining but
-evaluates all $K$ specialists per query.
+The gate is a small CNN (77.5\,k parameters, a quarter of one specialist) that maps an image to one of $K$ shards;
+only the chosen specialist is evaluated, and the prediction is its arg-max over the classes it owns. Because the gate
+is trained on all remaining classes, its lineage contains every class: \emph{it must be retrained on every deletion},
+or the system is only ``exact except the gate''. An untrained max-softmax router (Eq.~3 of~\cite{mahi2026sisa}) needs
+no retraining but evaluates all $K$ specialists per query.
 
 \subsection{Deletion controller}
 On $\mathrm{del}(c)$ the controller (1) removes $c$ from the plan in the registry; (2) rebuilds the specialists
 through the store; (3) retrains the gate; (4) runs the verifier (lineage audit, forget/retain checks); (5) swaps the
-new components into serving. Time-to-compliance (TTC) is measured from (1) to (5). While (2)--(3)
-run, only the shards that never held $c$ can serve compliantly: 4 or 6 of the 9 remaining classes
-(87.6--95.2\% accuracy on them, 42.3--58.4\% over all remaining classes; seed 0).
+new components into serving. Time-to-compliance (TTC) is measured from (1) to (5). While (2)--(3) run, only the shards
+that never held $c$ can serve compliantly: 4 or 6 of the 9 remaining classes
+(87.6--95.2\% accuracy on them, 42.3--58.4\% over all remaining
+classes; seed 0).
 \section{Verification and Evaluation Method}\label{sec:method}
 
 \subsection{Systems under test}
 All systems share one backbone, recipe, data split and seed set, so differences come from the architecture.
-\textbf{S0} monolithic ResNet-20, retrained from scratch without $c$ (gold standard and TTC baseline).
-\textbf{S1} SISA with random placement~\cite{bourtoule2021sisa}, $K=2$ shards, one ResNet-20 per shard, mean-softmax
-aggregation and one slice per shard (every slice would contain $c$, so slicing cannot reduce a class request's cost).
-\textbf{S2} our class-aware placement with an untrained max-softmax router.
-\textbf{S3} our class-aware placement with the gate, retrained on every deletion (the main system).
-\textbf{S4} as S3 but the gate is never retrained (the original paper's Model~4; approximate).
-\textbf{S5} ARCANE-style per-class placement~\cite{yan2022arcane}: one one-class network per class, trained with the
-class-centre objective of ARCANE's Eq.~(1) and aggregated by the lowest anomaly score; deletion drops the model of $c$.
-Reimplemented without official code, omitting within-class data selection and erasure-probability sorting
-(irrelevant to class requests); as its representations collapsed, we also report a variant without batch
-normalisation~\cite{ruff2018deep}.
-\textbf{S6} fine-tuning the S0 model on the retain data after removing the class row (approximate, for context;
-stronger approximate methods~\cite{kurmanji2023scrub,fan2024salun} could not pass a lineage audit either).
+\textbf{S0} monolithic ResNet-20, retrained from scratch without $c$ (gold standard and TTC baseline). \textbf{S1}
+SISA with random placement~\cite{bourtoule2021sisa}, $K=2$ shards, one ResNet-20 per shard, mean-softmax aggregation
+and one slice per shard (every slice would contain $c$, so slicing cannot reduce a class request's cost). \textbf{S2}
+our class-aware placement with an untrained max-softmax router. \textbf{S3} our class-aware placement with the gate,
+retrained on every deletion (the main system). \textbf{S4} as S3 but the gate is never retrained (the original paper's
+Model~4; approximate). \textbf{S5} ARCANE-style per-class placement~\cite{yan2022arcane}: one one-class network per
+class, trained with the class-centre objective of ARCANE's Eq.~(1) and aggregated by the lowest anomaly score;
+deletion drops the model of $c$. Reimplemented without official code, omitting within-class data selection and
+erasure-probability sorting (irrelevant to class requests); as its representations collapsed, we also report a variant
+without batch normalisation~\cite{ruff2018deep}. \textbf{S6} fine-tuning the S0 model on the retain data after
+removing the class row (approximate, for context; stronger approximate methods~\cite{kurmanji2023scrub,fan2024salun}
+could not pass a lineage audit either).
 
 \subsection{Backbone, data and recipe}
-CIFAR-10~\cite{krizhevsky2009cifar} (and, as a check, CIFAR-100 with its 20 superclasses as classes) with the official 10\,k test set held out; the 50\,k training pool is split
-stratified into 45\,k training and 5\,k validation images with a fixed seed. Every model is a CIFAR ResNet-20
-trunk~\cite{he2016resnet} (16/32/64 channels, 272\,k parameters with a cosine classifier); the robustness study
-repeats the comparison four times wider (648\,M multiply-accumulates per image, more than the CIFAR
-ResNet-18 common in recent unlearning work~\cite{fan2024salun}, 555\,M). Recipe for every
-specialist, shard model and S0: AdamW (lr $8\cdot10^{-4}$, weight decay $5\cdot10^{-4}$), batch 64, label smoothing
-0.15, random crop and flip, reduce-on-plateau (factor 0.5, patience 3), early stopping on validation accuracy (patience
-10, at least 10 epochs, at most 100), best checkpoint restored. The gate uses the same recipe with batch 128 and
-flip-only augmentation on $16\times16$ inputs. S5 follows ARCANE's reported setting (50 epochs, batch 64, Adam).
-Seeds 0, 1, 2; every system deletes each of the 10 classes, each deletion starting from the original system.
-Early stopping validates each component on its own classes only.
+CIFAR-10~\cite{krizhevsky2009cifar} (and, as a check, CIFAR-100 with its 20 superclasses as classes) with the official
+10\,k test set held out; the 50\,k training pool is split stratified into 45\,k training and 5\,k validation images
+with a fixed seed. Every model is a CIFAR ResNet-20 trunk~\cite{he2016resnet} (16/32/64 channels, 272\,k parameters
+with a cosine classifier); the robustness study repeats the comparison four times wider (648\,M
+multiply-accumulates per image, more than the CIFAR ResNet-18 common in recent unlearning work~\cite{fan2024salun},
+555\,M). Recipe for every specialist, shard model and S0: AdamW (lr $8\cdot10^{-4}$, weight decay
+$5\cdot10^{-4}$), batch 64, label smoothing 0.15, random crop and flip, reduce-on-plateau (factor 0.5, patience 3),
+early stopping on validation accuracy (patience 10, at least 10 epochs, at most 100), best checkpoint restored. The
+gate uses the same recipe with batch 128 and flip-only augmentation on $16\times16$ inputs. S5 follows ARCANE's
+reported setting (50 epochs, batch 64, Adam). Seeds 0, 1, 2; every system deletes each of the 10 classes, each
+deletion starting from the original system. Early stopping validates each component on its own classes only.
 
 \subsection{Verification procedure}\label{sec:method-vv}
 \emph{Lineage audit (R-ERASE).} After every deletion the registry lists, for every deployed component, the classes it
-was trained on; the audit passes if none contains $c$.
-\emph{Exactness test.} On deterministic CPU kernels (150/40/100 train/val/test images per class, at most 2 epochs per component, all 10 classes) we compare the unlearned system with
-a system built from an empty store on $D\setminus D_c$: every parameter and buffer of every component and every
-test prediction must be identical. Negative controls check that the test can fail: S4's gate must differ from the
-scratch gate; the shard that never held $c$ must be bit-identical to the original; the retrained shard must differ
-from the original. On the MPS GPU, which PyTorch does not guarantee to be bit-reproducible, we repeat the
-comparison at full scale (weights and test predictions; all classes of seed 0, two classes of seeds 1--2 with a
-second scratch build each); the criterion that does not rely on determinism is that unlearned-vs-scratch
-disagreement is no larger than scratch-vs-scratch disagreement.
-\emph{Forgetting (R-FORGET).} Forget accuracy on the test images of $c$, and a membership-inference attack: a
-logistic-regression attack model on the deployed system's confidence~\cite{yeom2018privacy,shokri2017membership},
-members are 1\,000 training images of $c$ and non-members its 1\,000 test images, five-fold cross-validated AUC
-(target: S0's); for systems that drop $c$'s output it is at chance by construction, a sanity check. A stronger, reference-model attack (the offline
-variant of LiRA~\cite{carlini2022lira}) calibrates each image's confidence against models trained without $c$ at the
-other two seeds (S0 retrains for monolithic systems, S3 after the same request for ours); its sign is learned on those seeds.
+was trained on; the audit passes if none contains $c$. \emph{Exactness test.} On deterministic CPU kernels
+(150/40/100 train/val/test images per class, at most 2 epochs per component, all 10 classes) we
+compare the unlearned system with a system built from an empty store on $D\setminus D_c$: every parameter and buffer
+of every component and every test prediction must be identical. Negative controls check that the test can fail: S4's
+gate must differ from the scratch gate; the shard that never held $c$ must be bit-identical to the original; the
+retrained shard must differ from the original. On the MPS GPU, which PyTorch does not guarantee to be
+bit-reproducible, we repeat the comparison at full scale (weights and test predictions; all classes of seed 0, two
+classes of seeds 1--2 with a second scratch build each); the criterion that does not rely on determinism is that
+unlearned-vs-scratch disagreement is no larger than scratch-vs-scratch disagreement. \emph{Forgetting (R-FORGET).}
+Forget accuracy on the test images of $c$, and a membership-inference attack: a logistic-regression attack model on
+the deployed system's confidence~\cite{yeom2018privacy,shokri2017membership}, members are 1\,000 training images of
+$c$ and non-members its 1\,000 test images, five-fold cross-validated AUC (target: S0's); for systems that drop $c$'s
+output it is at chance by construction, a sanity check. A stronger, reference-model attack (the offline variant of
+LiRA~\cite{carlini2022lira}) calibrates each image's confidence against models trained without $c$ at the other two
+seeds (S0 retrains for monolithic systems, S3 after the same request for ours); its sign is learned on those seeds.
 \emph{Residual audit}~\cite{cosma2026ruler,dehghani2026sfra}. On frozen penultimate features we fit a fresh head on
 ten labelled validation images of $c$ (and 100 per retained class); accuracy on $c$'s test images measures how
-recoverable it is (reference: S0 retrained without $c$). A second attack uses the embeddings. All heads are
-bias-free cosine classifiers and $c$'s row is removed, so zero forget accuracy cannot come from a suppressed output
-bias; what remains of $c$ is in the features, which this audit probes.
-\emph{Utility (R-UTIL).} Retain accuracy on the test set without $c$ (every image counted; no rejection option) and
-agreement with S0's predictions on those images.
+recoverable it is (reference: S0 retrained without $c$). A second attack uses the embeddings. All heads are bias-free
+cosine classifiers and $c$'s row is removed, so zero forget accuracy cannot come from a suppressed output bias; what
+remains of $c$ is in the features, which this audit probes. \emph{Utility (R-UTIL).} Retain accuracy on the test set
+without $c$ (every image counted; no rejection option) and agreement with S0's predictions on those images.
 
 \subsection{System metrics}
-\emph{TTC} is the wall-clock time from the request to a servable compliant system, including gate retraining, on
-one Apple M5 Pro (PyTorch MPS backend; the timer synchronises the device; two seed-0 S3 deletions overlapped another
-GPU job and are slightly inflated). We also report training FLOPs per deletion
-(forward and backward, from the samples each component type processes; a gate sample costs 0.08 of a
-specialist sample), which do not depend on hardware. \emph{Storage} is the size of the component store and
-registry. \emph{Inference} cost is batch-1 latency.
+\emph{TTC} is the wall-clock time from the request to a servable compliant system, including gate retraining, on one
+Apple M5 Pro (PyTorch MPS backend; the timer synchronises the device; two seed-0 S3 deletions overlapped another GPU
+job and are slightly inflated). We also report training FLOPs per deletion (forward and backward, from the samples
+each component type processes; a gate sample costs 0.08 of a specialist sample), which do not depend on
+hardware. \emph{Storage} is the size of the component store and registry. \emph{Inference} cost is batch-1 latency.
 \emph{Workload.} Five-request sequences (three random orders) are replayed through S3 and S5 from a store holding only
 the original components. A Poisson workload (0.5--8 requests/h) is simulated with measured per-request costs,
 processing requests on arrival or in batching windows.
 \section{Results}\label{sec:res}
-% DRAFT (26 Nov: all MUST systems at 3 seeds; re-read 26 Nov 14:30). Numbers are macros from generated/macros.tex; re-read every sentence
-% against results/findings.md after seeds 1-2 (Shift 10).
 
 \subsection{What the original system really did}\label{sec:res-gate}
-Run unchanged on the M5 Pro, the original code reproduces its gated system within 1.4--2.2
-points (one seed; 71.72\% and 70.37\% for 2$\times$3 and 2$\times$5, paper 73.12\% and
-72.55\%). The audit exposes three problems. (i) After-deletion accuracy counted only the 89.6\% of test
-images the gate was confident about (68.9\%; every image: 66.1\%). (ii) The speed-up divided a full retrain by the \emph{per-slice} average (11.5$\times$); end to end,
-with the gate retraining that exactness requires, it is 2.2$\times$ (Fig.~\ref{fig:audit}a), and the
-baseline keeps 85.2\% retain accuracy vs.\ 74.6\%. (iii) The gate was never retrained, so
-the system was not exact, and no behavioural test shows it (Fig.~\ref{fig:audit}b): the stale gate sends
-78.7\% of deleted-class images to the former owner shard, a retrained one 84.0\%,
-with zero accuracy on the class either way. Only lineage reveals the dependency.
+Run unchanged on the M5 Pro, the original code reproduces its gated system within 1.4--2.2 points (one
+seed; 71.72\% and 70.37\% for 2$\times$3 and 2$\times$5, paper 73.12\% and 72.55\%). The
+audit exposes three problems. (i) After-deletion accuracy counted only the 89.6\% of test images the gate
+was confident about (68.9\%; every image: 66.1\%). (ii) The speed-up divided a full retrain by
+the \emph{per-slice} average (11.5$\times$); end to end, with the gate retraining that exactness
+requires, it is 2.2$\times$ (Fig.~\ref{fig:audit}a), and the baseline keeps 85.2\%
+retain accuracy vs.\ 74.6\%. (iii) The gate was never retrained, so the system was not exact, and no
+behavioural test shows it (Fig.~\ref{fig:audit}b): the stale gate sends 78.7\% of deleted-class images
+to the former owner shard, a retrained one 84.0\%, with zero accuracy on the class either way.
+Only lineage reveals the dependency.
 
 \begin{figure}[t]
 \centering
@@ -410,44 +411,44 @@ behave alike.}\label{fig:audit}
 \subsection{Exactness}
 The lineage audit passes for S0, S1, S2, S3 and S5 on every request and fails for S4 (gate) and S6 (trunk). The
 exactness test passes on deterministic CPU kernels for all 10 classes (every parameter, buffer and
-prediction equal; negative controls behave as required). At full scale on the MPS GPU (S3, 14 requests, three seeds), the unlearned system and independent
-scratch builds agree on every test prediction and weight (20 builds, 0 differing
-values), as do two scratch builds of a class (6 requests); S0 retrains repeated a week later
-reproduced their predictions in 30 of 30.
+prediction equal; negative controls behave as required). At full scale on the MPS GPU (S3, 14
+requests, three seeds), the unlearned system and independent scratch builds agree on every test prediction and
+weight (20 builds, 0 differing values), as do two scratch builds of a class
+(6 requests); S0 retrains repeated a week later reproduced their predictions in 30 of
+30.
 
 \subsection{Main comparison}
-In Table~\ref{tab:main}, S0 keeps 90.4\% retain accuracy and
-needs 541\,s per request. Random-placement SISA (S1) keeps
-89.4\% but saves nothing on a class request (565\,s): every shard holds the class and is retrained.
-Under this common recipe, our system S3 is the only exact design that saves time at more than 80\% accuracy: 86.0\% at 326\,s
-(1.66$\times$ faster than S0; 1.87$\times$ fewer training FLOPs) with the default replay cap. Its gate is worth about
-18~points: the same specialists with an untrained max-softmax router (S2) reach only
-68.4\%. The stale gate (S4) gives the same accuracy (85.9\%): retraining buys exactness, not accuracy. Our ARCANE-style reimplementation (S5) honours requests instantly but reaches only
-14.0\% (16.5\% without batch normalisation): its one-class representations collapsed
-(Section~\ref{sec:res-robust}). All exact systems drive forget accuracy to zero and their
-membership-inference AUC on the deleted class to chance (S0 0.501, S3 0.495).
-The approximate baseline S6 shows what exactness costs: fine-tuning S0 on the retain data keeps 90.4\% in
-46\,s (11.76$\times$ faster than S0), better than every exact design on both axes. Its trunk saw the
-deleted class, and it shows: its MIA AUC (0.536) exceeds S0's in 27 of 30 paired
-deletions (+0.034), within our pre-registered tolerance.
-The residual audit (30 requests) shows what S6's zero forget accuracy hides: ten labelled images recover
-66.5\% of the deleted class from its features, against 4.0\% for the retrained S0 (higher in
-30 of 30; 76.6\% before unlearning), and an embedding attack separates members
-(AUC 0.540 vs.\ 0.500), as does the reference-model attack (0.541 vs.\ 0.490
-for the retrained S0, higher in 30 of 30; 0.535 for the model that was never
-unlearned). RULER's oracle-free metric~\cite{cosma2026ruler} agrees: S6's M4 (0.035) stays below the
-retrained S0's (0.184) in 30 of 30 requests, near the never-unlearned
-model's (0.080). The per-step Gaussian noise of certified fine-tuning~\cite{koloskova2025certified} (clipped
-SGD, 44\,s; three seeds) lowers the residue only by degrading the model: ten images recover 69.6\% of $c$
-without noise, 56.0\% at $\sigma=10^{-3}$ (retain 88.2\%) and 0.5\% at $3\cdot10^{-3}$
-(retain 68.9\%); the implied $\varepsilon\geq$\,$1.3\cdot10^{4}$ stays far outside the range where the guarantee
-holds ($\varepsilon<$\,34.5), which needs about 390$\times$ more noise. S3's features and outputs equal its scratch
-build's bit for bit (14/14), so no attack can tell them apart.
+In Table~\ref{tab:main}, S0 keeps 90.4\% retain accuracy and needs 541\,s per request. Random-placement
+SISA (S1) keeps 89.4\% but saves nothing on a class request (565\,s): every shard holds the class and is
+retrained. Under this common recipe, our system S3 is the only exact design that saves time at more than 80\%
+accuracy: 86.0\% at 326\,s (1.66$\times$ faster than S0; 1.87$\times$ fewer
+training FLOPs) with the default replay cap. Its gate is worth about 18~points: the same specialists with an
+untrained max-softmax router (S2) reach only 68.4\%. The stale gate (S4) gives the same accuracy
+(85.9\%): retraining buys exactness, not accuracy. Our ARCANE-style reimplementation (S5) honours requests
+instantly but reaches only 14.0\% (16.5\% without batch normalisation): its one-class
+representations collapsed (Section~\ref{sec:res-robust}). All exact systems drive forget accuracy to zero and their
+membership-inference AUC on the deleted class to chance (S0 0.501, S3 0.495). The approximate baseline S6
+shows what exactness costs: fine-tuning S0 on the retain data keeps 90.4\% in 46\,s (11.76$\times$
+faster than S0), better than every exact design on both axes. Its trunk saw the deleted class, and it shows: its MIA
+AUC (0.536) exceeds S0's in 27 of 30 paired deletions (+0.034), within
+our pre-registered tolerance. The residual audit (30 requests) shows what S6's zero forget accuracy hides: ten
+labelled images recover 66.5\% of the deleted class from its features, against 4.0\% for the
+retrained S0 (higher in 30 of 30; 76.6\% before unlearning), and an embedding
+attack separates members (AUC 0.540 vs.\ 0.500), as does the reference-model attack (0.541
+vs.\ 0.490 for the retrained S0, higher in 30 of 30; 0.535 for the
+model that was never unlearned). RULER's oracle-free metric~\cite{cosma2026ruler} agrees: S6's M4 (0.035)
+stays below the retrained S0's (0.184) in 30 of 30 requests, near the
+never-unlearned model's (0.080). The per-step Gaussian noise of certified
+fine-tuning~\cite{koloskova2025certified} (clipped SGD, 44\,s; three seeds) lowers the residue only by
+degrading the model: ten images recover 69.6\% of $c$ without noise, 56.0\% at $\sigma=10^{-3}$
+(retain 88.2\%) and 0.5\% at $3\cdot10^{-3}$ (retain 68.9\%); the implied
+$\varepsilon\geq$\,$1.3\cdot10^{4}$ stays far outside the range where the guarantee holds
+($\varepsilon<$\,34.5), which needs about 390$\times$ more noise. S3's features and outputs
+equal its scratch build's bit for bit (14/14), so no attack can tell them apart.
 The stale router leaves only a faint trace: gate embedding AUC 0.514 vs.\ 0.499, no relearning
 gain at $k=10$, and a reference-attack AUC 0.007 above S3's in 26 of 30
 requests---consistent, but far too weak to certify; only the lineage audit flags it.
 
-% generated by src/make_tables.py
 \begin{table*}[t]\centering\footnotesize
 \caption{Class deletion on CIFAR-10: mean over deleted classes and seeds (n\,=\,30 deletions per row). Retain/forget accuracy in \%, TTC = time-to-compliance in s on the M5 Pro, FLOP = training FLOPs per deletion ($10^{15}$, forward+backward), MIA = attack AUC on deleted-class training images, agreement with S0 on retain images in \%, latency = batch-1 inference in ms, store = checkpoints kept to serve requests in MB; $\pm$ = std over the deletions. S2/S4 TTC and FLOPs are S3's measured specialist work without the gate retraining.}\label{tab:main}
 \begin{tabular}{@{}lrrrrrrrrl@{}}\toprule
@@ -462,18 +463,20 @@ S6 fine-tune (approx.) & 90.4$\pm$0.9 & 0.0 & 46 & 0.05 & 0.536 & 90.2 & 1.8 & 1
 \bottomrule\end{tabular}\end{table*}
 
 \subsection{Replay cap and slice order}\label{sec:res-tradeoff}
-Two knobs decide whether a deletion beats a full retrain (Table~\ref{tab:tradeoff}). Lowering the replay cap from 0.875 to 0.5 cuts the mean
-TTC from 326\,s to 223\,s (2.43$\times$ vs.\ S0) for less than a point of
-retain accuracy; 0.3 reaches 3.05$\times$ at 83.0\%, so returns diminish below 0.5. The cost of a request also
-depends on where its class sits (Fig.~\ref{fig:perclass}): a class in the last slice costs only the gate retraining (up to
-16.4$\times$ faster than S0), a class in the first slice retrains the whole shard. At the default cap this
-makes 3 of the ten requests \emph{slower} than retraining the monolith (worst: bird,
-637\,s, 0.86$\times$), so the mean saving does not bound the worst case; the replay cap
-does: at cap 0.5, 0 of the ten requests are slower than a retrain and the worst
-(cat, 440\,s) is still 1.22$\times$ faster. When the request distribution is known, placing the most likely classes last lowers the expected TTC from
-300\,s to 208\,s (31\%, same seeds) at unchanged accuracy.
-Storing both orders (22\,MB; S3T similarly keeps several~\cite{chowdhury2025s3t}) and serving each request
-from the cheaper one lowers the mean TTC to 255\,s, but the worst request still takes 615\,s.
+Two knobs decide whether a deletion beats a full retrain (Table~\ref{tab:tradeoff}). Lowering the replay cap from
+0.875 to 0.5 cuts the mean TTC from 326\,s to 223\,s (2.43$\times$ vs.\ S0)
+for less than a point of retain accuracy; 0.3 reaches 3.05$\times$ at 83.0\%, so
+returns diminish below 0.5. The cost of a request also depends on where its class sits (Fig.~\ref{fig:perclass}): a
+class in the last slice costs only the gate retraining (up to 16.4$\times$ faster than S0), a class in
+the first slice retrains the whole shard. At the default cap this makes 3 of the ten requests
+\emph{slower} than retraining the monolith (worst: bird, 637\,s,
+0.86$\times$), so the mean saving does not bound the worst case; the replay cap does: at cap 0.5,
+0 of the ten requests are slower than a retrain and the worst (cat,
+440\,s) is still 1.22$\times$ faster. When the request distribution is known,
+placing the most likely classes last lowers the expected TTC from 300\,s to
+208\,s (31\%, same seeds) at unchanged accuracy. Storing both orders
+(22\,MB; S3T similarly keeps several~\cite{chowdhury2025s3t}) and serving each request from the cheaper
+one lowers the mean TTC to 255\,s, but the worst request still takes 615\,s.
 
 \begin{figure}[t]
 \centering
@@ -482,16 +485,16 @@ from the cheaper one lowers the mean TTC to 255\,s, but the worst request still 
 every class; S3's cost falls with the class's position in its shard.}\label{fig:perclass}
 \end{figure}
 
-The design space around S3 (cap 0.875, three seeds; Fig.~\ref{fig:pareto}) shows what each component buys. Without replay
-retain accuracy falls to 21.0\%. Grouping classes by meaning
-matters: a balanced split that mixes vehicles and animals makes routing harder (80.2\%, 285\,s), although
-its smaller largest shard bounds the worst case (1.23$\times$). More shards move S3 towards per-class placement: with $K=3$ the six-class shard still sets the
-worst case (0.71$\times$), while $K=5$ class pairs answer every request in about a minute
-(61\,s, 8.86$\times$) at 77.5\%, a point no other design at the common recipe reaches (but see Section~\ref{sec:res-stop}). Random SISA
-with five shards is less accurate than with two (86.4\% vs.\ 89.4\%, still above S3) and no cheaper
-on one device (611\,s; 148\,s on five devices).
+The design space around S3 (cap 0.875, three seeds; Fig.~\ref{fig:pareto}) shows what each component buys. Without
+replay retain accuracy falls to 21.0\%. Grouping classes by meaning matters: a balanced split that mixes
+vehicles and animals makes routing harder (80.2\%, 285\,s), although its smaller largest shard bounds
+the worst case (1.23$\times$). More shards move S3 towards per-class placement: with $K=3$ the six-class
+shard still sets the worst case (0.71$\times$), while $K=5$ class pairs answer every request in about
+a minute (61\,s, 8.86$\times$) at 77.5\%, a point no other design at the common recipe
+reaches (but see Section~\ref{sec:res-stop}). Random SISA with five shards is less accurate than with two
+(86.4\% vs.\ 89.4\%, still above S3) and no cheaper on one device (611\,s;
+148\,s on five devices).
 
-% generated by src/make_tables.py
 \begin{table}[t]\centering\footnotesize
 \caption{S3 design knobs: replay cap and slice order. TTC in s (mean over classes); expected TTC weighted by the assumed Zipf deletion distribution; speed-ups relative to S0's mean (E[TTC]: S0's own Zipf-weighted) retrain time.}\label{tab:tradeoff}
 \setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lrrrrrr@{}}\toprule
@@ -510,73 +513,74 @@ dotted: its shard-count sweep ($K=2,3,5$); solid: S0's retrain stopped after 3--
 checkpoint); open diamond: $K=5$ with patience 3. S2 and S5 lie below the plotted range (values in the corner).}\label{fig:pareto}
 \end{figure}
 
-\newpage% ends the left column of p. 6 here (the heading + 2 lines do not fit): its slack goes to the column foot,
-% not between Table III and the text. Remove if the text before this point changes.
+\newpage% LAYOUT: ends the left column of p. 6 here, so its free space sits at the foot of the column instead of
+% between Table III and the text. Delete this line after any edit above it, then recheck pp. 5-7.
 \subsection{Architecture or stopping rule?}\label{sec:res-stop}
 Early stopping with patience 10 (pre-registered) spends a long tail on the last point; two experiments separate the
-saving of the architecture from that of the recipe. First, the same S0 retrain evaluated after a fixed number of epochs (Fig.~\ref{fig:pareto}, solid
-line): stopped within S3's TTC it keeps 88.8\% (298\,s; S3 86.0\% in
-326\,s), within cap 0.5's 87.0\% (S3 85.3\%) and within cap 0.3's
-85.7\% (S3 83.0\%), more accurate in 30, 28 and
-30 of 30 paired deletions; at $K=5$ the two tie (77.5\% in 50\,s vs.\
-77.5\% in 61\,s). Second, the same shorter rule (patience 3) for every component
-of both systems: S3 stays 1.57$\times$ faster than S0 (1.66$\times$ at patience 10) and loses
-2.9 instead of 4.4 points, yet in its 130\,s the stopped monolith reaches
-84.6\% against S3's 83.5\%. Class-aware placement therefore makes class requests cheaper at
-about the exchange rate of early stopping. The one exception is the tightest deadline: with patience 3, $K=5$ answers in
-29\,s (5\% of a full retrain) at 73.9\%, while the monolith has 70.8\% after 3 epochs
-(29\,s; S3 ahead in 28 of 30), but one epoch later (38\,s) 75.3\%. No other S3 point lies above
-the monolith's curve.
-On a second dataset the saving vanishes even against the full schedule: on CIFAR-100 with its 20 superclasses as
-classes (three seeds, 60 paired requests), the 12-class shard makes S3 answer in 634\,s against
-658\,s for a full retrain (slower on 28 of 60) at 63.5\% vs.\ 75.1\%; stopped after 35 epochs
-the monolith needs 346\,s and keeps 72.9\% (more accurate in 60 of 60).
+saving of the architecture from that of the recipe. First, the same S0 retrain evaluated after a fixed number of
+epochs (Fig.~\ref{fig:pareto}, solid line): stopped within S3's TTC it keeps 88.8\% (298\,s;
+S3 86.0\% in 326\,s), within cap 0.5's 87.0\% (S3
+85.3\%) and within cap 0.3's 85.7\% (S3 83.0\%), more accurate in
+30, 28 and 30 of 30 paired deletions; at $K=5$ the two tie
+(77.5\% in 50\,s vs.\ 77.5\% in 61\,s). Second, the
+same shorter rule (patience 3) for every component of both systems: S3 stays 1.57$\times$ faster than S0
+(1.66$\times$ at patience 10) and loses 2.9 instead of 4.4 points, yet in its
+130\,s the stopped monolith reaches 84.6\% against S3's 83.5\%. Class-aware
+placement therefore makes class requests cheaper at about the exchange rate of early stopping. The one exception is
+the tightest deadline: with patience 3, $K=5$ answers in 29\,s (5\% of a full retrain) at
+73.9\%, while the monolith has 70.8\% after 3 epochs (29\,s; S3 ahead in
+28 of 30), but one epoch later (38\,s) 75.3\%. No other S3 point lies above
+the monolith's curve. On a second dataset the saving vanishes even against the full schedule: on CIFAR-100 with its 20
+superclasses as classes (three seeds, 60 paired requests), the 12-class shard makes S3 answer in
+634\,s against 658\,s for a full retrain (slower on 28 of 60) at
+63.5\% vs.\ 75.1\%; stopped after 35 epochs the monolith needs 346\,s and
+keeps 72.9\% (more accurate in 60 of 60).
 
 \subsection{Robustness of the findings}\label{sec:res-robust}
 \emph{Larger backbone.} With specialists and monolith four times wider (ResNet-20$\times$4, 4.3\,M
 parameters; same gate and recipe; three seeds, 30 requests), S3 answers in 1106\,s against
-1978\,s for a full retrain (1.79$\times$, or 1.74$\times$ with 2 unusually slow retrains normalised) at 88.1\% vs.\
-93.4\%, and the monolith stopped after 30 epochs (1079\,s) keeps
-92.6\% (more accurate in 30 of 30, by 4.5 points vs.\
-2.8 with ResNet-20): the verdict holds at 16$\times$ the parameters. S6 leaks more at this width: ten labelled images recover 83.2\% of $c$ (66.5\%
+1978\,s for a full retrain (1.79$\times$, or 1.74$\times$ with 2
+unusually slow retrains normalised) at 88.1\% vs.\ 93.4\%, and the monolith stopped after
+30 epochs (1079\,s) keeps 92.6\% (more accurate in 30 of
+30, by 4.5 points vs.\ 2.8 with ResNet-20): the verdict holds at 16$\times$ the
+parameters. S6 leaks more at this width: ten labelled images recover 83.2\% of $c$ (66.5\%
 with ResNet-20; oracle 6.3\%, 30/30; three seeds).
-\emph{Grouping.} Splitting each confusable pair (cat/dog, automobile/truck, \dots) over the two shards, an
-adversarial grouping fixed from names, lowers routing accuracy from 94.2\% to
-79.7\% and retain accuracy from 86.0\% to 75.6\% (lower in 30 of
-30 requests; three seeds): grouping confusable classes together is what makes routing easy.
-\emph{Per-class learner.} Replacing ARCANE's objective by rotation prediction~\cite{golan2018geometric},
-a one-class learner without a collapsed solution, raises the own-class AUC of the per-class models from
-0.551 to 0.869 and retain accuracy to 69.2\% (70.6\%
-calibrated; three seeds): the collapse explained most of S5's failure, but learning without negatives
-still costs 16.8 points against S3.
-\emph{Pretrained backbone.} Features from a frozen ViT-B/16 pretrained outside the
-service~\cite{singh2022swag} (86\,M parameters) change the picture: per-class
-prototypes, each the mean of its own class's features (ARCANE's positives-only rule), keep 92.8\% and
-delete at no training cost; a linear head retrained without $c$ keeps 95.2\% in 1.1\,s
-(three seeds). Exactness then covers only the service's data: the backbone's training set lies outside the
-registry, and ten labelled images recover 73.8\% of $c$ from the frozen features, for the unlearned
-system and its retrained reference alike. Our verdicts concern features learned from the service's own data.
+\emph{Grouping.} Splitting each confusable pair (cat/dog, automobile/truck, \dots) over the two shards, an adversarial
+grouping fixed from names, lowers routing accuracy from 94.2\% to 79.7\% and retain accuracy from
+86.0\% to 75.6\% (lower in 30 of 30 requests; three seeds): grouping
+confusable classes together is what makes routing easy. \emph{Per-class learner.} Replacing ARCANE's objective by
+rotation prediction~\cite{golan2018geometric}, a one-class learner without a collapsed solution, raises the own-class
+AUC of the per-class models from 0.551 to 0.869 and retain accuracy to
+69.2\% (70.6\% calibrated; three seeds): the collapse explained most of S5's failure,
+but learning without negatives still costs 16.8 points against S3. \emph{Pretrained backbone.} Features from
+a frozen ViT-B/16 pretrained outside the service~\cite{singh2022swag} (86\,M parameters) change the
+picture: per-class prototypes, each the mean of its own class's features (ARCANE's positives-only rule), keep
+92.8\% and delete at no training cost; a linear head retrained without $c$ keeps 95.2\% in
+1.1\,s (three seeds). Exactness then covers only the service's data: the backbone's training set lies
+outside the registry, and ten labelled images recover 73.8\% of $c$ from the frozen features, for the
+unlearned system and its retrained reference alike. Our verdicts concern features learned from the service's own data.
 \emph{Router.} The gate routes 94.1\% of test images correctly (81.1\% with $K=5$) at ECE
 0.060 (0.076 with $K=5$; under-confident from label smoothing; retrained gates at most
 0.068): its errors, not miscalibration, bound S3's accuracy. Untrained routers keep the system exact
-without retraining, but on the stored systems (three seeds) the best of four (max-softmax, max-cosine, energy~\cite{liu2020energy}, lowest entropy) keeps 72.9\% (entropy)
-against the gate's 86.0\%, and with $K=5$ 21.6\% against 77.5\%: a
-one-class specialist left by a deletion (confidence 1) wins every max-softmax or entropy decision, and separately
-trained specialists' cosine and energy scores are not comparable.
+without retraining, but on the stored systems (three seeds) the best of four (max-softmax, max-cosine,
+energy~\cite{liu2020energy}, lowest entropy) keeps 72.9\% (entropy) against the gate's
+86.0\%, and with $K=5$ 21.6\% against 77.5\%: a one-class specialist
+left by a deletion (confidence 1) wins every max-softmax or entropy decision, and separately trained specialists'
+cosine and energy scores are not comparable.
 
 \subsection{Request streams}\label{sec:res-streams}
-Measured sequences of five requests (three orders $\times$ three seeds, 9 runs) cost S3 983\,s in total against 2707\,s for five full retrains of S0 (modelled
-from its measured single retrains; 2.76$\times$): rebuilt slices are reused by later requests. A monolith
-retrained after every request but stopped after 20 epochs serves the same sequences in 756\,s at
-90.1\% mean retain accuracy against S3's 983\,s at 88.8\% (more
-accurate in 37 of 45 steps): slice reuse does not change the verdict. S5 answers every
-request at no cost but keeps 24.7\% on the five remaining classes. In a simulated Poisson workload
-(3 seeds, measured per-request costs), S3 has the lowest mean compliance latency at 1 request/h
-(491\,s vs.\ 601\,s) but not the lowest 95th percentile, and batching requests
-favours S0, whose one retrain serves them all.
+Measured sequences of five requests (three orders $\times$ three seeds, 9 runs) cost S3 983\,s in
+total against 2707\,s for five full retrains of S0 (modelled from its measured single retrains;
+2.76$\times$): rebuilt slices are reused by later requests. A monolith retrained after every request but
+stopped after 20 epochs serves the same sequences in 756\,s at 90.1\% mean retain
+accuracy against S3's 983\,s at 88.8\% (more accurate in 37 of
+45 steps): slice reuse does not change the verdict. S5 answers every request at no cost but keeps
+24.7\% on the five remaining classes. In a simulated Poisson workload (3 seeds, measured
+per-request costs), S3 has the lowest mean compliance latency at 1 request/h (491\,s vs.\
+601\,s) but not the lowest 95th percentile, and batching requests favours S0, whose one retrain serves
+them all.
 
 \subsection{Requirement traceability}
-% generated by src/make_tables.py
 \begin{table}[t]\centering\footnotesize
 \caption{Requirement traceability: pass/fail per system (thresholds in Table~\ref{tab:req}). TTC as pre-registered: wall-clock \emph{and} samples $\leq 0.5\times$ S0. $^\dagger$: passes if training FLOPs replace samples (post hoc; a gate sample costs 0.08 of a specialist sample).}\label{tab:trace}
 \setlength{\tabcolsep}{2.5pt}\begin{tabular}{@{}lcccccc@{}}\toprule
@@ -590,45 +594,43 @@ S5 & pass & pass & \textbf{fail} & pass & pass & \textbf{fail} \\
 S6 & \textbf{fail} & pass & pass & pass & pass & pass \\
 S3 cap 0.5 & pass & pass & \textbf{fail} & \textbf{fail}$^\dagger$ & pass & pass \\
 S3 $K{=}5$ & pass & pass & \textbf{fail} & \textbf{fail}$^\dagger$ & pass & pass \\
-\bottomrule\end{tabular}\end{table}
-Table~\ref{tab:trace} closes the loop with the pre-registered requirements. No system meets all of them; S6 misses
-only exactness. Our TTC criterion counted samples, pricing a $16\times16$ gate image like a specialist image: as
-pre-registered no S3 point passes; with training FLOPs, cap 0.5 and $K=5$ would.
+\bottomrule\end{tabular}\end{table} Table~\ref{tab:trace} closes the loop with the pre-registered requirements. No system
+meets all of them; S6 misses only exactness. Our TTC criterion counted samples, pricing a $16\times16$ gate image like
+a specialist image: as pre-registered no S3 point passes; with training FLOPs, cap 0.5 and $K=5$ would.
 \section{Discussion and Limitations}\label{sec:disc}
-% Re-checked against findings.md (F1-F55) and gate_b.md, 30 Nov.
 
-\emph{Design guidance.} Our measurements suggest five rules. (1) If an approximate guarantee suffices, fine-tune
-(S6): it is faster and more accurate than every exact design, but its features keep the class recoverable.
-(2) If a pretrained backbone outside the registry is acceptable, per-class heads on its frozen features delete at no
-cost and were the most accurate option. (3) Otherwise, if the deadline allows more than a few epochs of a full
-retrain, retrain a monolith with its stopping rule set from the deadline; on CIFAR-10 this matched or beat every
-class-aware point, also over request streams. (4) Below that deadline, use class-aware placement with small shards ($K=5$, short stopping
+\emph{Design guidance.} Our measurements suggest five rules. (1) If an approximate guarantee suffices, fine-tune (S6):
+it is faster and more accurate than every exact design, but its features keep the class recoverable. (2) If a
+pretrained backbone outside the registry is acceptable, per-class heads on its frozen features delete at no cost and
+were the most accurate option. (3) Otherwise, if the deadline allows more than a few epochs of a full retrain, retrain
+a monolith with its stopping rule set from the deadline; on CIFAR-10 this matched or beat every class-aware point,
+also over request streams. (4) Below that deadline, use class-aware placement with small shards ($K=5$, short stopping
 rule), a low replay cap and the most likely classes last; the cap, not the mean, bounds the worst case
 (Table~\ref{tab:tradeoff}). (5) With many classes per shard, slice chains and replay erase the saving (20
-superclasses); add shards rather than slices. Whatever the placement, retrain the router on every request:
-no accuracy or routing check reveals a stale one.
+superclasses); add shards rather than slices. Whatever the placement, retrain the router on every request: no accuracy
+or routing check reveals a stale one.
 
 \emph{Threats to validity.} Our data are small images (CIFAR-10, 20 CIFAR-100 superclasses) and the backbones trained
 from scratch are small (ResNet-20 and four times wider); higher resolutions, other domains and larger models trained
-from scratch are untested. All timings come
-from one laptop GPU (Apple M5 Pro, PyTorch MPS), so we also report training FLOPs; parallel shard training was not
-measured. GPU bitwise equality (three seeds, one software stack) relied on observed determinism;
-elsewhere the scratch-vs-scratch criterion applies. ARCANE was reimplemented without official code; its objective
-collapsed despite a fixed centre, bias-free layers and no batch normalisation. Placement used class names; the pair-split
-grouping shows the cost of a poor taxonomy. Sample-level requests (retraining
-from the sample's slice) were not measured. The recipe and replay cap were
-chosen on runs that saw every class; a regulated deployment would fix them before training or register the search, so that a request also invalidates selections that used its class. The store grows by one
-checkpoint per slice (1.1\,MB with ResNet-20, 16.6\,MB at four times the width), i.e.\
-about 112\,MB and 1.6\,GB for 100 classes.
+from scratch are untested. All timings come from one laptop GPU (Apple M5 Pro, PyTorch MPS), so we also report
+training FLOPs; parallel shard training was not measured. GPU bitwise equality (three seeds, one software stack)
+relied on observed determinism; elsewhere the scratch-vs-scratch criterion applies. ARCANE was reimplemented without
+official code; its objective collapsed despite a fixed centre, bias-free layers and no batch normalisation. Placement
+used class names; the pair-split grouping shows the cost of a poor taxonomy. Sample-level requests (retraining from
+the sample's slice) were not measured. The recipe and replay cap were chosen on runs that saw every class; a regulated
+deployment would fix them before training or register the search, so that a request also invalidates selections that
+used its class. The store grows by one checkpoint per slice (1.1\,MB with ResNet-20, 16.6\,MB at
+four times the width), i.e.\ about 112\,MB and 1.6\,GB for 100 classes.
 \section{Conclusion}\label{sec:concl}
-We studied how the placement of classes governs the cost, accuracy and verifiability of class-level erasure. A lineage-keyed component store turns exactness into a testable property: the unlearned system was bitwise identical to a from-scratch build for every
-class. Class-aware placement with a retrained router answered class requests faster than a full retrain on CIFAR-10
-(1.66--8.86$\times$) but not on the 20 CIFAR-100 superclasses, and a monolithic retrain stopped at
-the same time budget was at least as accurate at every point we measured except the tightest deadline, also with
-16 times the parameters. The router
-must be retrained on every request although no accuracy test reveals a stale one; fine-tuning is cheaper still but
-keeps the deleted class recoverable from its features. For erasure-capable services, the evaluation design---what is counted as
-cost, and against which baseline recipe---decided our conclusions as much as the architecture did.
+We studied how the placement of classes governs the cost, accuracy and verifiability of class-level erasure. A
+lineage-keyed component store turns exactness into a testable property: the unlearned system was bitwise identical to
+a from-scratch build for every class. Class-aware placement with a retrained router answered class requests faster
+than a full retrain on CIFAR-10 (1.66--8.86$\times$) but not on the 20 CIFAR-100 superclasses,
+and a monolithic retrain stopped at the same time budget was at least as accurate at every point we measured except
+the tightest deadline, also with 16 times the parameters. The router must be retrained on every request although no
+accuracy test reveals a stale one; fine-tuning is cheaper still but keeps the deleted class recoverable from its
+features. For erasure-capable services, the evaluation design---what is counted as cost, and against which baseline
+recipe---decided our conclusions as much as the architecture did.
 
 \emph{Code availability.} Code, configurations, experiment logs and raw results are available under the MIT license at
 \url{https://github.com/IshrakHamim/erasure-ready-unlearning}.

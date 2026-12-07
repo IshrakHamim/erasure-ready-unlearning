@@ -1,9 +1,9 @@
-"""Extra audits for Stanford review 2 (ICML framing, 4 Dec 2026); inference only, no training.
+"""Extra audits (membership-inference inputs and router calibration); inference only, no training.
 
 1. S0full per-class MIA scores: max-probability of the all-class monolith on the SAME 1000 training (member) and 1000
    test (non-member) images of each class c as every other system's mia_scores (run_s3.mia_scores, generator 1234+c).
    Input to the reference-model attack in src.audit_lira (the other systems' scores are already in results/raw).
-2. Router calibration (review Q5): routing accuracy, expected calibration error (15 equal-width bins of the max
+2. Router calibration: routing accuracy, expected calibration error (15 equal-width bins of the max
    softmax), NLL and mean confidence of the gate on the test set, for the original system and after each deletion
    (retain images only), K=2 (main) and K=5; plus the stale gate (S4) evaluated on the post-deletion plan. Gates are
    loaded from the lineage stores; the script asserts that nothing is trained.
@@ -13,7 +13,6 @@ Usage: .venv/bin/python -m src.audit_extra --seed 0
 """
 import argparse
 
-import numpy as np
 import torch
 import torch.nn.functional as F
 

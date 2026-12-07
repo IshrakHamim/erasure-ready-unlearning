@@ -1,6 +1,6 @@
 """Erasure-ready class-aware sharded system (S2/S3/S4) with lineage-keyed components.
 
-Design idea (the exactness argument, PROMPT.md C3):
+Design idea (the exactness argument):
   Every trained component is a deterministic function of (its training-data lineage, a seed derived from that lineage):
     specialist checkpoint after slice j of shard s  = F(seed, s, [c_0..c_j])      (one class per slice)
     gate                                            = G(seed, remaining classes, placement)
@@ -23,7 +23,7 @@ import hashlib
 import json
 import math
 import time
-from dataclasses import dataclass, field, asdict, replace
+from dataclasses import dataclass, field, asdict
 from pathlib import Path
 
 import numpy as np
@@ -197,7 +197,7 @@ def make_plan(cfg: SystemConfig, class_names: list[str]) -> list[list[int]]:
         plan = [list(g) for g in cfg.explicit_shards]
     elif cfg.placement == "semantic":
         plan = semantic_placement(class_names, cfg.num_shards)
-    elif cfg.placement == "pairsplit":  # adversarial grouping (review 2): the five confusable CIFAR-10 pairs are split
+    elif cfg.placement == "pairsplit":  # adversarial grouping: the five confusable CIFAR-10 pairs are split
         assert class_names == C.CIFAR10_CLASSES and cfg.num_shards == 2, "pairsplit is defined for CIFAR-10, K=2"
         # airplane|ship, automobile|truck, bird|frog, cat|dog, deer|horse -> one of each pair per shard (names only)
         plan = [[0, 1, 2, 3, 4], [5, 6, 7, 8, 9]]
@@ -284,7 +284,7 @@ def _fit(model, params, batches_fn, val_fn, r: Recipe, seed: int, log):
             bad += 1
         if ep + 1 >= r.min_epochs and bad >= r.patience:
             break
-        if C.PAUSE_FILE.exists():  # shift ended: abandon this slice; completed slices are already in the store
+        if C.PAUSE_FILE.exists():  # pause requested: abandon this slice; completed slices are already in the store
             raise C.PauseRequested("pause during slice training")
     if best_state is not None:
         model.load_state_dict(best_state)

@@ -34,4 +34,4 @@ Mean over requests (± 95% CI). MIA = attack AUC, members = training images of t
 
 S3 vs scratch embeddings bitwise identical: 14/14 requests.
 S6 re-run vs reported S6 test predictions: mean agreement 1.0000, identical in 30/30.
-Oracle re-runs vs run_s0 (25-27 Nov) test predictions: identical in 30/30, min agreement 1.0000.
+Oracle re-runs vs run_s0 test predictions: identical in 30/30, min agreement 1.0000.
