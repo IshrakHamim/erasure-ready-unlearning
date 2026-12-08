@@ -1,10 +1,8 @@
 \section{Conclusion}\label{sec:concl}
-We studied how the placement of classes governs the cost, accuracy and verifiability of class-level erasure. A
-lineage-keyed component store turns exactness into a testable property: the unlearned system was bitwise identical to
-a from-scratch build for every class. Class-aware placement with a retrained router answered class requests faster
-than a full retrain on CIFAR-10 (\SthreeSpeedup--\DsKfiveSpeedup$\times$) but not on the 20 CIFAR-100 superclasses,
-and a monolithic retrain stopped at the same time budget was at least as accurate at every point we measured except
-the tightest deadline, also with 16 times the parameters. The router must be retrained on every request although no
-accuracy test reveals a stale one; fine-tuning is cheaper still but keeps the deleted class recoverable from its
-features. For erasure-capable services, the evaluation design---what is counted as cost, and against which baseline
-recipe---decided our conclusions as much as the architecture did.
+Class placement governs the cost, accuracy and verifiability of class-level erasure. A lineage-keyed component store
+makes exactness testable: the unlearned system was bitwise identical to a from-scratch build for every class.
+Class-aware placement with a retrained router answered class requests faster than a full retrain on CIFAR-10
+(\SthreeSpeedup--\DsKfiveSpeedup$\times$) but not on the 20 CIFAR-100 superclasses, and a monolithic retrain stopped at
+the same time budget was at least as accurate except under the tightest deadline. A stale router breaks exactness
+unnoticed by any accuracy test; fine-tuning is cheaper still but keeps the deleted class recoverable from its features.
+What counts as cost, and against which baseline recipe, decided our conclusions as much as the architecture did.
