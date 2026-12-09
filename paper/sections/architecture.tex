@@ -107,10 +107,10 @@ randomness a component uses (initialisation, data order, augmentation, replay dr
 the same lineage, and the classifier has one row per class it has seen, keyed by the global class id. A build walks
 the placement plan and fetches each component from the store if its key exists, otherwise trains and stores it, as a
 build system rebuilds only invalidated artefacts~\cite{mokhov2018build}. \emph{Deletion is a rebuild of the plan
-without $c$ through the store.} Retraining ``from the first affected slice'' is not a special code path: it is what
-the store returns. Training from scratch on $D\setminus D_c$ is the same rebuild with an empty store, so if the
-trainers are deterministic the unlearned and the scratch system are identical. This turns exactness from a claim into
-a testable property (Section~\ref{sec:method-vv}).
+without $c$ through the store.} Retraining ``from the first affected slice'' needs no special code path; the store
+returns exactly that. Training from scratch on $D\setminus D_c$ is the same rebuild with an empty store, so if the
+trainers are deterministic the unlearned and the scratch system are identical, which the exactness test
+of Section~\ref{sec:method-vv} checks for every class.
 
 \subsection{Router and aggregation}
 The gate is a small CNN (77.5\,k parameters, a quarter of one specialist) that maps an image to one of $K$ shards;

@@ -9,7 +9,7 @@ and verifiably, without giving up too much accuracy, storage or inference speed?
 
 Partition-and-aggregate architectures such as SISA~\cite{bourtoule2021sisa} answer it for requests that touch a few
 samples: shard the data, train one model per shard, retrain only the shard that held the sample. \emph{Class-level}
-requests---forget every image of a class---break that answer: under random placement every shard holds every class and
+requests (forget every image of a class) break that answer: under random placement every shard holds every class and
 is retrained. Placing classes deliberately avoids this but creates new problems: class-disjoint slices forget earlier
 classes, a learned router is trained on every class, and a request's cost depends on where its class sits. Our earlier
 work~\cite{mahi2026sisa} proposed class-aware sequential slicing with replay and a gating router for this setting, but
@@ -20,12 +20,12 @@ We study how the placement of classes into shards and slices governs the cost, a
 deletion. Our contributions:
 \begin{itemize}
 \item \textbf{C1 Architecture.} A reference architecture for an erasure-capable classification service
-(Section~\ref{sec:arch}) whose key component is a \emph{lineage-keyed component store}: every model and the router are
+(Section~\ref{sec:arch}) whose central component is a \emph{lineage-keyed component store}: every model and the router are
 stored under a hash of exactly the data they were trained on, so a deletion is a rebuild of the placement plan through
 the store, reuse falls out automatically, and exactness becomes a testable property.
-\item \textbf{C2 Trade-off analysis.} The whole placement spectrum (Fig.~\ref{fig:placement})---monolithic retraining,
-SISA with random placement, our class-aware placement with and without a router, and per-class placement in the style
-of ARCANE~\cite{yan2022arcane}---under one backbone, cost accounting and device. Among designs that learn their
+\item \textbf{C2 Trade-off analysis.} The whole placement spectrum (Fig.~\ref{fig:placement}) under one backbone, cost accounting and device:
+monolithic retraining, SISA with random placement, our class-aware placement with and without a router, and
+per-class placement in the style of ARCANE~\cite{yan2022arcane}. Among designs that learn their
 features from the service's data, class-aware placement is the only exact one faster than retraining at usable
 accuracy, but a monolithic retrain stopped at the same time budget is at least as accurate except under the tightest
 deadlines: placement buys time at the rate of early stopping.

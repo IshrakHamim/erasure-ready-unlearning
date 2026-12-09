@@ -1,7 +1,7 @@
 \section{Results}\label{sec:res}
 % Every number is a macro from generated/macros.tex (written by src/make_tables.py from results/raw/).
 
-\subsection{What the original system really did}\label{sec:res-gate}
+\subsection{What the original system did}\label{sec:res-gate}
 Run unchanged on the M5 Pro, the original code reproduces its gated system within \OldGapMin--\OldGapMax{} points (one
 seed; \OldAccBeforeThree\% and \OldAccBeforeFive\% for 2$\times$3 and 2$\times$5, paper 73.12\% and 72.55\%). The
 audit exposes three problems. (i) After-deletion accuracy counted only the \OldAcceptedFrac\% of test images the gate
@@ -42,7 +42,7 @@ instantly but reaches only \SfiveRetain\% (\SfiveNobnRetain\% without batch norm
 representations collapsed (Section~\ref{sec:res-robust}). All exact systems drive forget accuracy to zero and their
 membership-inference AUC on the deleted class to chance (S0 \SzeroMIA, S3 \SthreeMIA). The approximate baseline S6
 shows what exactness costs: fine-tuning S0 on the retain data keeps \SsixRetain\% in \SsixTTC\,s (\SsixSpeedup$\times$
-faster than S0), better than every exact design on both axes. Its trunk saw the deleted class, and it shows: its MIA
+faster than S0), better than every exact design on both axes. Its trunk saw the deleted class: its MIA
 AUC (\SsixMIA) exceeds S0's in \SsixMiaAboveSzero{} of \SsixMiaPairs{} paired deletions (+\SsixMiaPairedDiff), within
 our pre-registered tolerance. The residual audit (\AuditN{} requests) shows what S6's zero forget accuracy hides: ten
 labelled images recover \RelearnTenSsix\% of the deleted class from its features, against \RelearnTenOracle\% for the
@@ -60,7 +60,7 @@ $\varepsilon\geq$\,\NoisyDEps{} stays far outside the range where the guarantee 
 equal its scratch build's bit for bit (\AuditScratchIdentical/\AuditScratchPairs), so no attack can tell them apart.
 The stale router leaves only a faint trace: gate embedding AUC \EmbMiaGateStale{} vs.\ \EmbMiaGateNew, no relearning
 gain at $k=10$, and a reference-attack AUC \RefMiaGateDiff{} above S3's in \RefMiaGateAbove{} of \RefMiaGatePairs{}
-requests---consistent, but far too weak to certify; only the lineage audit flags it.
+requests: consistent, but far too weak to certify; only the lineage audit flags it.
 
 \input{tables/main}
 
@@ -87,7 +87,7 @@ one lowers the mean TTC to \TwoOrderTTC\,s, but the worst request still takes \T
 every class; S3's cost falls with the class's position in its shard.}\label{fig:perclass}
 \end{figure}
 
-The design space around S3 (cap 0.875, three seeds; Fig.~\ref{fig:pareto}) shows what each component buys. Without
+The design space around S3 (cap 0.875, three seeds; Fig.~\ref{fig:pareto}) measures what each component adds. Without
 replay retain accuracy falls to \DsNoReplayRetain\%. Grouping classes by meaning matters: a balanced split that mixes
 vehicles and animals makes routing harder (\DsBalRetain\%, \DsBalTTC\,s), although its smaller largest shard bounds
 the worst case (\DsBalWorstSpeedup$\times$). More shards move S3 towards per-class placement: with $K=3$ the six-class
@@ -175,6 +175,6 @@ per-request costs), S3 has the lowest mean compliance latency at 1 request/h (\W
 them all.
 
 \subsection{Requirement traceability}
-\input{tables/traceability} Table~\ref{tab:trace} closes the loop with the pre-registered requirements. No system
+\input{tables/traceability} Table~\ref{tab:trace} checks the pre-registered requirements. No system
 meets all of them; S6 misses only exactness. Our TTC criterion counted samples, pricing a $16\times16$ gate image like
 a specialist image: as pre-registered no S3 point passes; with training FLOPs, cap 0.5 and $K=5$ would.
